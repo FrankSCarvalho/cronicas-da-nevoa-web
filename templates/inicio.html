@@ -3,8 +3,10 @@
 <head>
     <meta charset="utf-8">
     <title>Crônicas da Névoa</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
 </head>
 <body>
+    <main class="cartao">
     <h1>Crônicas da Névoa</h1>
     <p>A névoa cobre a trilha. Quem ousa atravessá-la?</p>
     <!-- O formulário envia por POST para o mesmo endereço da
@@ -16,5 +18,6 @@
         <input id="nome" name="nome" autocomplete="off">
         <button type="submit">Começar</button>
     </form>
+    </main>
 </body>
 </html>

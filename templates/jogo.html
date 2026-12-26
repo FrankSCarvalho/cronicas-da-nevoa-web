@@ -3,13 +3,18 @@
 <head>
     <meta charset="utf-8">
     <title>Crônicas da Névoa</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
 </head>
 <body>
+    <main class="cartao">
     <h1>{{ personagem.nome }}</h1>
     {# Por dentro a contagem de nível e monstro começa em
        zero; na tela soma 1, para o jogador ver Nível 1. #}
     <p>Nível <span id="nivel">{{ personagem.nivel + 1 }}</span> —
        monstro <span id="monstro">{{ personagem.monstro + 1 }}</span> de 11</p>
+    {# Barra de vida: a largura do preenchimento é a
+       porcentagem de vida, ajustada pelo relógio. #}
+    <div class="barra"><div id="barra-vida" class="preenchimento"></div></div>
     {# Cada número ganha uma etiqueta id: é assim que o
        JavaScript sabe onde escrever o valor novo a cada
        turno, sem recarregar a página. #}
@@ -20,6 +25,7 @@
         <li>Moedas: <span id="moedas">{{ personagem.moedas }}</span></li>
     </ul>
     <p id="inimigo"></p>
+    <div class="barra" id="caixa-barra-inimigo"><div id="barra-inimigo" class="preenchimento"></div></div>
     <p id="mensagem"></p>
     {# Loja de atributos: o botão só pede a compra; quem
        confere as moedas e cobra é a rota no servidor. #}
@@ -31,6 +37,7 @@
     <form method="post" action="/recomecar">
         <button type="submit">Recomeçar do zero</button>
     </form>
+    </main>
     <script>
     // O relógio do idle: a cada segundo, chama a rota /turno
     // sem recarregar a página e escreve os números novos nas
@@ -49,11 +56,23 @@
         document.getElementById("preco-ataque").textContent = dados.precos.ataque;
         document.getElementById("preco-defesa").textContent = dados.precos.defesa;
         document.getElementById("preco-vida").textContent = dados.precos.vida_maxima;
+        // Barra de vida em porcentagem: metade da vida é
+        // sempre metade da barra, seja vida 100 ou 10.000.
+        // A cor conta a história: verde, amarelo, vermelho.
+        const barra = document.getElementById("barra-vida");
+        const porcentagem = 100 * dados.personagem.vida / dados.personagem.vida_maxima;
+        barra.style.width = porcentagem + "%";
+        barra.style.background = porcentagem > 50 ? "#3fae6a" : porcentagem > 25 ? "#d9a441" : "#c0392b";
         const inimigo = document.getElementById("inimigo");
+        const caixa = document.getElementById("caixa-barra-inimigo");
         if (dados.inimigo) {
             inimigo.textContent = dados.inimigo.nome + " — vida " + dados.inimigo.vida;
+            caixa.style.display = "block";
+            document.getElementById("barra-inimigo").style.width =
+                (100 * dados.inimigo.vida / dados.inimigo.vida_maxima) + "%";
         } else {
             inimigo.textContent = "";
+            caixa.style.display = "none";
         }
     }
     // Pede a compra ao servidor. Não atualiza a tela: o

@@ -1,0 +1,105 @@
+/* Crônicas da Névoa — clima de trilha à noite:
+   fundo quase preto azulado, cartão central, detalhes
+   em verde-água. O HTML diz o que a página tem; este
+   arquivo diz como ela se parece. */
+
+body {
+    background: #0b0f14;
+    color: #d7e3ea;
+    font-family: Georgia, "Times New Roman", serif;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    box-sizing: border-box;
+}
+
+.cartao {
+    background: #121a22;
+    border: 1px solid #22303c;
+    border-radius: 12px;
+    box-shadow: 0 0 40px rgba(64, 224, 208, 0.08);
+    padding: 2rem;
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+}
+
+h1 {
+    color: #e8f4f1;
+    text-shadow: 0 0 18px rgba(64, 224, 208, 0.45);
+    margin-top: 0;
+    letter-spacing: 0.04em;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+    font-size: 1.1rem;
+    line-height: 1.7;
+}
+
+#inimigo {
+    color: #f0b8b8;
+    font-size: 1.15rem;
+    min-height: 1.4em;
+}
+
+#mensagem {
+    color: #9fd8cb;
+    font-style: italic;
+    min-height: 1.4em;
+}
+
+/* Barra de vida: uma caixa fina com um preenchimento
+   dentro. A largura do preenchimento é a porcentagem de
+   vida, ajustada pelo relógio a cada turno. */
+.barra {
+    background: #1c2833;
+    border: 1px solid #2c3e4d;
+    border-radius: 6px;
+    height: 14px;
+    overflow: hidden;
+    margin: 0.4rem 0 1rem;
+}
+
+.preenchimento {
+    background: #3fae6a;
+    height: 100%;
+    width: 100%;
+    transition: width 0.4s ease, background 0.4s ease;
+}
+
+#barra-inimigo {
+    background: #c0392b;
+}
+
+button {
+    background: #16222c;
+    color: #d7e3ea;
+    border: 1px solid #2e7d74;
+    border-radius: 8px;
+    padding: 0.55rem 0.9rem;
+    margin: 0.25rem;
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d3a3a;
+    box-shadow: 0 0 12px rgba(64, 224, 208, 0.35);
+}
+
+input {
+    background: #0b0f14;
+    color: #d7e3ea;
+    border: 1px solid #2c3e4d;
+    border-radius: 8px;
+    padding: 0.55rem 0.8rem;
+    font-family: inherit;
+    font-size: 1rem;
+    margin: 0.5rem;
+}

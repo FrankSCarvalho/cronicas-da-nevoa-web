@@ -219,7 +219,11 @@ def turno():
                           receita["ataque"], receita["defesa"])
         mensagem = f"Um {inimigo.nome} surge da névoa!"
     else:
-        inimigo = Inimigo(**dados_inimigo)
+        # O dicionário da mochila tem vida_maxima a mais que
+        # o __init__ do Inimigo aceita; ela fica de fora na
+        # reconstrução e só serve para a barra da página.
+        inimigo = Inimigo(dados_inimigo["nome"], dados_inimigo["vida"],
+                          dados_inimigo["ataque"], dados_inimigo["defesa"])
         # Dano é ataque menos defesa, com mínimo de 1 para a
         # luta nunca travar.
         dano = max(1, personagem.ataque - inimigo.defesa)
@@ -267,6 +271,9 @@ def turno():
     session["inimigo"] = {
         "nome": inimigo.nome,
         "vida": inimigo.vida,
+        # A vida máxima vai junto para a página calcular a
+        # porcentagem da barra de vida do inimigo.
+        "vida_maxima": dados_inimigo["vida_maxima"] if dados_inimigo else inimigo.vida,
         "ataque": inimigo.ataque,
         "defesa": inimigo.defesa,
     }
