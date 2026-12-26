@@ -5,30 +5,48 @@
     <title>Crônicas da Névoa</title>
 </head>
 <body>
-    {# As chaves duplas são substituídas pelo Jinja pelo valor
-       de verdade do atributo, quando a página é montada.
-       É o mesmo ponto de acesso do Python. #}
     <h1>{{ personagem.nome }}</h1>
+    {# Por dentro a contagem de nível e monstro começa em
+       zero; na tela soma 1, para o jogador ver Nível 1. #}
+    <p>Nível <span id="nivel">{{ personagem.nivel + 1 }}</span> —
+       monstro <span id="monstro">{{ personagem.monstro + 1 }}</span> de 11</p>
+    {# Cada número ganha uma etiqueta id: é assim que o
+       JavaScript sabe onde escrever o valor novo a cada
+       turno, sem recarregar a página. #}
     <ul>
-        <li>Vida: {{ personagem.vida }}</li>
-        <li>Mana: {{ personagem.mana }}</li>
-        <li>Ataque: {{ personagem.ataque }}</li>
-        <li>Defesa: {{ personagem.defesa }}</li>
-        <li>Ouro: {{ personagem.ouro }}</li>
-        <li>XP: {{ personagem.xp }}</li>
+        <li>Vida: <span id="vida">{{ personagem.vida }}</span>/<span id="vida-maxima">{{ personagem.vida_maxima }}</span></li>
+        <li>Ataque: <span id="ataque">{{ personagem.ataque }}</span></li>
+        <li>Defesa: <span id="defesa">{{ personagem.defesa }}</span></li>
+        <li>Moedas: <span id="moedas">{{ personagem.moedas }}</span></li>
     </ul>
-    {# Comando do Jinja: o bloco só aparece se houver um
-       inimigo na mochila da sessão. #}
-    {% if inimigo %}
-    <p>Um {{ inimigo.nome }} surge da névoa! Vida: {{ inimigo.vida }}</p>
-    {% endif %}
-    {# O action manda o formulário para a rota /explorar,
-       em vez de enviar para a própria página. #}
-    <form method="post" action="/explorar">
-        <button type="submit">Explorar a trilha</button>
-    </form>
+    <p id="inimigo"></p>
+    <p id="mensagem"></p>
     <form method="post" action="/recomecar">
         <button type="submit">Recomeçar do zero</button>
     </form>
+    <script>
+    // O relógio do idle: a cada segundo, chama a rota /turno
+    // sem recarregar a página e escreve os números novos nas
+    // etiquetas id da ficha.
+    async function turno() {
+        const resposta = await fetch("/turno", { method: "POST" });
+        const dados = await resposta.json();
+        document.getElementById("vida").textContent = dados.personagem.vida;
+        document.getElementById("vida-maxima").textContent = dados.personagem.vida_maxima;
+        document.getElementById("ataque").textContent = dados.personagem.ataque;
+        document.getElementById("defesa").textContent = dados.personagem.defesa;
+        document.getElementById("moedas").textContent = dados.personagem.moedas;
+        document.getElementById("nivel").textContent = dados.personagem.nivel + 1;
+        document.getElementById("monstro").textContent = dados.personagem.monstro + 1;
+        document.getElementById("mensagem").textContent = dados.mensagem;
+        const inimigo = document.getElementById("inimigo");
+        if (dados.inimigo) {
+            inimigo.textContent = dados.inimigo.nome + " — vida " + dados.inimigo.vida;
+        } else {
+            inimigo.textContent = "";
+        }
+    }
+    setInterval(turno, 1000);
+    </script>
 </body>
 </html>
