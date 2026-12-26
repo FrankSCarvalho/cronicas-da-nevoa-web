@@ -38,3 +38,30 @@ class Personagem:
     # está acima de zero, falso se chegou a zero ou menos.
     def esta_vivo(self):
         return self.vida > 0
+
+    # A sessão é a mochila de cada navegador: o que entra nela
+    # volta no próximo clique. Mas ela só guarda dados simples,
+    # como texto, número, lista e dicionário. Não guarda objeto
+    # de classe. Por isso o personagem vira dicionário para
+    # entrar na mochila, com a ficha inteira.
+    def para_dicionario(self):
+        return {
+            "nome": self.nome,
+            "vida": self.vida,
+            "mana": self.mana,
+            "ataque": self.ataque,
+            "defesa": self.defesa,
+            "ouro": self.ouro,
+            "xp": self.xp,
+        }
+
+    # Caminho inverso: recebe o dicionário que saiu da mochila
+    # e cria um personagem de verdade a partir dele.
+    # O @classmethod avisa que o método pertence à classe, não
+    # a um personagem específico, porque ele cria um novo.
+    # O **dados espalha cada chave do dicionário como argumento
+    # do __init__: nome vai para nome, vida para vida, e assim
+    # por diante.
+    @classmethod
+    def do_dicionario(cls, dados):
+        return cls(**dados)
