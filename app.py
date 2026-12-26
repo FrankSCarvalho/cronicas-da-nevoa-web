@@ -13,7 +13,14 @@ class Personagem:
     # quando um objeto novo é criado, e preenche a ficha dele.
     # Os valores depois do sinal de igual são os valores padrão:
     # se ninguém informar, o personagem nasce com esses números.
-    def __init__(self, nome, vida=100, mana=50, ataque=10, defesa=5, ouro=0, xp=0):
+    # nivel e monstro são posições na lista NIVEIS, e lista
+    # em Python começa na posição zero: NIVEIS[0] é o nível 1
+    # e monstro=0 é o primeiro monstro dele.
+    # vida_maxima é o teto da vida: morrer e voltar significa
+    # vida = vida_maxima. Comprar vida com moedas sobe o teto.
+    def __init__(self, nome, vida=100, mana=50, ataque=10, defesa=5,
+                 ouro=0, xp=0, vida_maxima=100, moedas=0, nivel=0,
+                 monstro=0):
         # Atributo é uma característica guardada no objeto.
         # O self quer dizer "este personagem aqui": é ele que
         # separa a ficha de um jogador da ficha do outro.
@@ -24,6 +31,10 @@ class Personagem:
         self.defesa = defesa
         self.ouro = ouro
         self.xp = xp
+        self.vida_maxima = vida_maxima
+        self.moedas = moedas
+        self.nivel = nivel
+        self.monstro = monstro
 
     # Método é uma ação que o personagem sabe fazer.
     # Atributo é o que ele tem; método é o que ele faz.
@@ -53,6 +64,10 @@ class Personagem:
             "defesa": self.defesa,
             "ouro": self.ouro,
             "xp": self.xp,
+            "vida_maxima": self.vida_maxima,
+            "moedas": self.moedas,
+            "nivel": self.nivel,
+            "monstro": self.monstro,
         }
 
     # Caminho inverso: recebe o dicionário que saiu da mochila
