@@ -389,6 +389,26 @@ def comprar(atributo):
     return jsonify({"personagem": personagem.para_dicionario()})
 
 
+# Distribuir ponto de reboot em bônus permanente. Para
+# sempre, sem redistribuir: o ponto gasto fica onde foi
+# gasto, e o bônus sobrevive a qualquer reboot.
+@app.route("/distribuir/<atributo>", methods=["POST"])
+def distribuir(atributo):
+    dados = session.get("personagem")
+    if not dados or atributo not in ("ataque", "defesa", "vida"):
+        return jsonify({"erro": "distribuição inválida"}), 400
+    personagem = Personagem.do_dicionario(dados)
+    if personagem.pontos_reboot < 1:
+        return jsonify({"erro": "sem pontos"}), 400
+    personagem.pontos_reboot -= 1
+    bonus = "bonus_" + atributo
+    setattr(personagem, bonus, getattr(personagem, bonus) + 1)
+    if atributo == "vida":
+        personagem.vida += 10
+    session["personagem"] = personagem.para_dicionario()
+    return jsonify({"personagem": personagem.para_dicionario()})
+
+
 # Pontos do reboot pelos níveis completados na jornada:
 # soma de 1 até o nível. Completou 1 nível, 1 ponto;
 # chegou ao nível 3 da tela, 3 pontos; nível 5, 10 pontos.

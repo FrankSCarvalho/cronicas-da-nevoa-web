@@ -23,6 +23,10 @@
         <li>Ataque: <span id="ataque">{{ personagem.ataque }}</span></li>
         <li>Defesa: <span id="defesa">{{ personagem.defesa }}</span></li>
         <li>Moedas: <span id="moedas">{{ personagem.moedas }}</span></li>
+        <li>Pontos de reboot: <span id="pontos">{{ personagem.pontos_reboot }}</span>
+            (bônus +<span id="bonus-ataque">{{ personagem.bonus_ataque }}</span> ataque,
+            +<span id="bonus-defesa">{{ personagem.bonus_defesa }}</span> defesa,
+            +<span id="bonus-vida">{{ personagem.bonus_vida }}</span> vida)</li>
     </ul>
     {# Arena: personagem de um lado, monstro do outro.
        O espaço do monstro fica reservado mesmo quando ele
@@ -44,6 +48,13 @@
         <button id="botao-ataque" onclick="comprar('ataque')"><span>+1 Ataque</span><span><span id="preco-ataque">20</span> moedas</span></button>
         <button id="botao-defesa" onclick="comprar('defesa')"><span>+1 Defesa</span><span><span id="preco-defesa">20</span> moedas</span></button>
         <button id="botao-vida" onclick="comprar('vida_maxima')"><span>+10 Vida</span><span><span id="preco-vida">20</span> moedas</span></button>
+    </p>
+    {# Distribuir pontos de reboot em bônus permanente.
+       Acende quando há ponto para gastar, igual à loja. #}
+    <p class="loja">
+        <button id="distribuir-ataque" onclick="distribuir('ataque')"><span>+1 Ataque</span><span>permanente</span></button>
+        <button id="distribuir-defesa" onclick="distribuir('defesa')"><span>+1 Defesa</span><span>permanente</span></button>
+        <button id="distribuir-vida" onclick="distribuir('vida')"><span>+10 Vida</span><span>permanente</span></button>
     </p>
     {# Reboot: reinicia do zero em troca de pontos
        permanentes. O botão mostra quanto rende agora. #}
@@ -90,6 +101,14 @@
         document.getElementById("preco-defesa").textContent = dados.precos.defesa;
         document.getElementById("preco-vida").textContent = dados.precos.vida_maxima;
         document.getElementById("pontos-reboot").textContent = dados.pontos_reboot_agora;
+        document.getElementById("pontos").textContent = dados.personagem.pontos_reboot;
+        document.getElementById("bonus-ataque").textContent = dados.personagem.bonus_ataque;
+        document.getElementById("bonus-defesa").textContent = dados.personagem.bonus_defesa;
+        document.getElementById("bonus-vida").textContent = dados.personagem.bonus_vida;
+        const temPonto = dados.personagem.pontos_reboot >= 1;
+        document.getElementById("distribuir-ataque").classList.toggle("comprável", temPonto);
+        document.getElementById("distribuir-defesa").classList.toggle("comprável", temPonto);
+        document.getElementById("distribuir-vida").classList.toggle("comprável", temPonto);
         // Botão acende quando as moedas cobrem o preço.
         // O toggle liga a classe se a condição for
         // verdadeira e desliga se for falsa.
@@ -156,6 +175,12 @@
     async function reboot() {
         if (!confirm("Rebootar? O progresso zera e você ganha os pontos mostrados no botão.")) return;
         await fetch("/reboot", { method: "POST" });
+    }
+    // Distribui um ponto de reboot. Para sempre, sem
+    // redistribuir, então confirma antes.
+    async function distribuir(atributo) {
+        if (!confirm("Distribuir 1 ponto em " + atributo + " para sempre?")) return;
+        await fetch("/distribuir/" + atributo, { method: "POST" });
     }
     setInterval(turno, 1000);
     </script>
