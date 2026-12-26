@@ -98,3 +98,23 @@ ENCONTROS = {
     "Goblin": {"vida": 30, "ataque": 5, "defesa": 3},
     "Lobo": {"vida": 36, "ataque": 6, "defesa": 3},
 }
+
+
+# Rota é um endereço do site ligado a uma função: quando o
+# jogador abre o endereço, o Flask chama a função, e o que
+# ela devolve é o que aparece na tela.
+# A rota inicial aceita GET, quando o jogador só abre a
+# página, e POST, quando ele envia o formulário com o nome.
+@app.route("/", methods=["GET", "POST"])
+def inicio():
+    if request.method == "POST":
+        # Pega o nome digitado e tira os espaços das pontas.
+        nome = request.form["nome"].strip()
+        # Campo vazio ou só espaços não cria personagem.
+        if nome:
+            personagem = Personagem(nome)
+            # Guarda na mochila da sessão, virando dicionário.
+            session["personagem"] = personagem.para_dicionario()
+            return redirect("/jogo")
+    # Só abriu a página: mostra o formulário pedindo o nome.
+    return render_template("inicio.html")
