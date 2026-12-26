@@ -67,12 +67,15 @@
         const caixa = document.getElementById("caixa-barra-inimigo");
         if (dados.inimigo) {
             inimigo.textContent = dados.inimigo.nome + " — vida " + dados.inimigo.vida;
-            caixa.style.display = "block";
+            caixa.style.visibility = "visible";
             document.getElementById("barra-inimigo").style.width =
                 (100 * dados.inimigo.vida / dados.inimigo.vida_maxima) + "%";
         } else {
             inimigo.textContent = "";
-            caixa.style.display = "none";
+            // Esconde mantendo o espaço reservado: com
+            // display none, tudo abaixo subia e os botões
+            // dançavam na tela a cada inimigo morto.
+            caixa.style.visibility = "hidden";
         }
     }
     // Pede a compra ao servidor. Não atualiza a tela: o
