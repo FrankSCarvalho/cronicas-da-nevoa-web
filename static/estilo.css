@@ -140,3 +140,13 @@ input {
     gap: 0.3rem;
     margin: 0;
 }
+
+/* Botão aceso: o jogador tem moedas para comprar.
+   Quem liga esta classe é o relógio, a cada turno,
+   comparando as moedas com o preço. */
+.loja button.comprável {
+    background: #14532d;
+    border-color: #3fae6a;
+    box-shadow: 0 0 14px rgba(63, 174, 106, 0.55);
+    color: #eafff1;
+}

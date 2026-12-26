@@ -63,6 +63,15 @@
         document.getElementById("preco-ataque").textContent = dados.precos.ataque;
         document.getElementById("preco-defesa").textContent = dados.precos.defesa;
         document.getElementById("preco-vida").textContent = dados.precos.vida_maxima;
+        // Botão acende quando as moedas cobrem o preço.
+        // O toggle liga a classe se a condição for
+        // verdadeira e desliga se for falsa.
+        document.getElementById("botao-ataque").classList.toggle(
+            "comprável", dados.personagem.moedas >= dados.precos.ataque);
+        document.getElementById("botao-defesa").classList.toggle(
+            "comprável", dados.personagem.moedas >= dados.precos.defesa);
+        document.getElementById("botao-vida").classList.toggle(
+            "comprável", dados.personagem.moedas >= dados.precos.vida_maxima);
         // Barra de vida em porcentagem: metade da vida é
         // sempre metade da barra, seja vida 100 ou 10.000.
         // A cor conta a história: verde, amarelo, vermelho.
