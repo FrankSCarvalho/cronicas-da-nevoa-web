@@ -5,9 +5,9 @@
     <title>Crônicas da Névoa</title>
 </head>
 <body>
-    <!-- O que está entre {{ }} é substituído pelo Jinja pelo
-         valor de verdade do atributo, quando a página é
-         montada. É o mesmo ponto de acesso do Python. -->
+    {# As chaves duplas são substituídas pelo Jinja pelo valor
+       de verdade do atributo, quando a página é montada.
+       É o mesmo ponto de acesso do Python. #}
     <h1>{{ personagem.nome }}</h1>
     <ul>
         <li>Vida: {{ personagem.vida }}</li>
