@@ -17,6 +17,11 @@
         <li>Ouro: {{ personagem.ouro }}</li>
         <li>XP: {{ personagem.xp }}</li>
     </ul>
+    {# Comando do Jinja: o bloco só aparece se houver um
+       inimigo na mochila da sessão. #}
+    {% if inimigo %}
+    <p>Um {{ inimigo.nome }} surge da névoa! Vida: {{ inimigo.vida }}</p>
+    {% endif %}
     {# O action manda o formulário para a rota /explorar,
        em vez de enviar para a própria página. #}
     <form method="post" action="/explorar">

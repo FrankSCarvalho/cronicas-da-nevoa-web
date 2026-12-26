@@ -133,7 +133,14 @@ def jogo():
     personagem = Personagem.do_dicionario(dados)
     # Entrega o personagem ao template, para a página exibir
     # nome, vida, mana e o resto da ficha.
-    return render_template("jogo.html", personagem=personagem)
+    # Entrega também o inimigo, como dicionário mesmo: para
+    # só mostrar na página, o dicionário basta. Sem encontro
+    # ainda, o get devolve None.
+    return render_template(
+        "jogo.html",
+        personagem=personagem,
+        inimigo=session.get("inimigo"),
+    )
 
 
 # Explorar é ação, não visita: só aceita POST, o envio do
