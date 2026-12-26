@@ -134,3 +134,13 @@ def jogo():
     # Entrega o personagem ao template, para a página exibir
     # nome, vida, mana e o resto da ficha.
     return render_template("jogo.html", personagem=personagem)
+
+
+# Liga o servidor de teste do Flask só quando este arquivo é
+# executado diretamente, com python app.py. Se outro arquivo
+# importar o app.py, este trecho não roda.
+# debug=True recarrega sozinho quando o código muda e mostra
+# o erro detalhado na página. Em produção, debug fica
+# desligado: quem liga o jogo é o serviço do servidor.
+if __name__ == "__main__":
+    app.run(debug=True)
