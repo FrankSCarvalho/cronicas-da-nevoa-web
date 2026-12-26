@@ -136,6 +136,29 @@ def jogo():
     return render_template("jogo.html", personagem=personagem)
 
 
+# Explorar é ação, não visita: só aceita POST, o envio do
+# formulário. Abrir o endereço digitando não sorteia nada.
+@app.route("/explorar", methods=["POST"])
+def explorar():
+    dados = session.get("personagem")
+    if not dados:
+        return redirect("/")
+    # Sorteia um nome da tabela de encontros.
+    nome = random.choice(list(ENCONTROS))
+    # Nasce o inimigo novo, com vida cheia, usando os números
+    # da tabela. O ** espalha vida, ataque e defesa.
+    inimigo = Inimigo(nome, **ENCONTROS[nome])
+    # O inimigo entra na mochila como dicionário, ao lado do
+    # personagem.
+    session["inimigo"] = {
+        "nome": inimigo.nome,
+        "vida": inimigo.vida,
+        "ataque": inimigo.ataque,
+        "defesa": inimigo.defesa,
+    }
+    return redirect("/jogo")
+
+
 # Liga o servidor de teste do Flask só quando este arquivo é
 # executado diretamente, com python app.py. Se outro arquivo
 # importar o app.py, este trecho não roda.

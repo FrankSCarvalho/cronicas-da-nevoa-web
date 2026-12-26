@@ -17,5 +17,10 @@
         <li>Ouro: {{ personagem.ouro }}</li>
         <li>XP: {{ personagem.xp }}</li>
     </ul>
+    {# O action manda o formulário para a rota /explorar,
+       em vez de enviar para a própria página. #}
+    <form method="post" action="/explorar">
+        <button type="submit">Explorar a trilha</button>
+    </form>
 </body>
 </html>
