@@ -24,3 +24,17 @@ class Personagem:
         self.defesa = defesa
         self.ouro = ouro
         self.xp = xp
+
+    # Método é uma ação que o personagem sabe fazer.
+    # Atributo é o que ele tem; método é o que ele faz.
+    # O return devolve o texto para quem chamou, porque no
+    # navegador quem mostra é a página, não o print.
+    def receber_dano(self, dano):
+        # Jeito curto de escrever self.vida = self.vida - dano.
+        self.vida -= dano
+        return f"{self.nome} recebe {dano} de dano."
+
+    # A comparação já é a resposta: verdadeiro se a vida
+    # está acima de zero, falso se chegou a zero ou menos.
+    def esta_vivo(self):
+        return self.vida > 0
