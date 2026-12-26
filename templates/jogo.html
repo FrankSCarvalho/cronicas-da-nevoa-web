@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <title>Crônicas da Névoa</title>
+</head>
+<body>
+    <!-- O que está entre {{ }} é substituído pelo Jinja pelo
+         valor de verdade do atributo, quando a página é
+         montada. É o mesmo ponto de acesso do Python. -->
+    <h1>{{ personagem.nome }}</h1>
+    <ul>
+        <li>Vida: {{ personagem.vida }}</li>
+        <li>Mana: {{ personagem.mana }}</li>
+        <li>Ataque: {{ personagem.ataque }}</li>
+        <li>Defesa: {{ personagem.defesa }}</li>
+        <li>Ouro: {{ personagem.ouro }}</li>
+        <li>XP: {{ personagem.xp }}</li>
+    </ul>
+</body>
+</html>
