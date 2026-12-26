@@ -6,5 +6,21 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("CHAVE_SESSAO", "troque-esta-chave")
 
 
+# A classe é a forma: descreve como um personagem é feito.
+# Ela sozinha não é nenhum personagem de verdade.
 class Personagem:
-    pass
+    # O __init__ é o nascimento do personagem: roda sozinho
+    # quando um objeto novo é criado, e preenche a ficha dele.
+    # Os valores depois do sinal de igual são os valores padrão:
+    # se ninguém informar, o personagem nasce com esses números.
+    def __init__(self, nome, vida=100, mana=50, ataque=10, defesa=5, ouro=0, xp=0):
+        # Atributo é uma característica guardada no objeto.
+        # O self quer dizer "este personagem aqui": é ele que
+        # separa a ficha de um jogador da ficha do outro.
+        self.nome = nome
+        self.vida = vida
+        self.mana = mana
+        self.ataque = ataque
+        self.defesa = defesa
+        self.ouro = ouro
+        self.xp = xp
