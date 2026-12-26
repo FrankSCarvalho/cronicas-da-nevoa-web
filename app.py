@@ -21,7 +21,8 @@ class Personagem:
     def __init__(self, nome, vida=100, mana=50, ataque=10, defesa=5,
                  ouro=0, xp=0, vida_maxima=100, moedas=0, nivel=0,
                  monstro=0, compras_ataque=0, compras_defesa=0,
-                 compras_vida_maxima=0):
+                 compras_vida_maxima=0, pontos_reboot=0,
+                 bonus_ataque=0, bonus_defesa=0, bonus_vida=0):
         # Atributo é uma característica guardada no objeto.
         # O self quer dizer "este personagem aqui": é ele que
         # separa a ficha de um jogador da ficha do outro.
@@ -41,6 +42,24 @@ class Personagem:
         self.compras_ataque = compras_ataque
         self.compras_defesa = compras_defesa
         self.compras_vida_maxima = compras_vida_maxima
+        # Reboot: pontos para distribuir e bônus permanentes.
+        # Sobrevivem ao reboot; o resto da ficha zera.
+        self.pontos_reboot = pontos_reboot
+        self.bonus_ataque = bonus_ataque
+        self.bonus_defesa = bonus_defesa
+        self.bonus_vida = bonus_vida
+
+    # Totais: atributo comprado + bônus permanente do
+    # reboot. A soma mora num lugar só; se entrar uma fonte
+    # nova, como equipamento, muda só aqui.
+    def ataque_total(self):
+        return self.ataque + self.bonus_ataque
+
+    def defesa_total(self):
+        return self.defesa + self.bonus_defesa
+
+    def vida_maxima_total(self):
+        return self.vida_maxima + self.bonus_vida * 10
 
     # Método é uma ação que o personagem sabe fazer.
     # Atributo é o que ele tem; método é o que ele faz.
@@ -77,6 +96,10 @@ class Personagem:
             "compras_ataque": self.compras_ataque,
             "compras_defesa": self.compras_defesa,
             "compras_vida_maxima": self.compras_vida_maxima,
+            "pontos_reboot": self.pontos_reboot,
+            "bonus_ataque": self.bonus_ataque,
+            "bonus_defesa": self.bonus_defesa,
+            "bonus_vida": self.bonus_vida,
         }
 
     # Caminho inverso: recebe o dicionário que saiu da mochila
@@ -229,7 +252,7 @@ def turno():
                           dados_inimigo["ataque"], dados_inimigo["defesa"])
         # Dano é ataque menos defesa, com mínimo de 1 para a
         # luta nunca travar.
-        dano = max(1, personagem.ataque - inimigo.defesa)
+        dano = max(1, personagem.ataque_total() - inimigo.defesa)
         dano_no_inimigo = dano
         inimigo.receber_dano(dano)
         mensagem = f"{personagem.nome} causa {dano} de dano em {inimigo.nome}."
@@ -237,7 +260,7 @@ def turno():
             # Defesa que cobre o ataque zera o dano: o golpe
             # é defendido. O dano do personagem mantém o
             # mínimo de 1, para a luta nunca travar.
-            dano_inimigo = max(0, inimigo.ataque - personagem.defesa)
+            dano_inimigo = max(0, inimigo.ataque - personagem.defesa_total())
             if dano_inimigo > 0:
                 dano_no_personagem = dano_inimigo
                 personagem.receber_dano(dano_inimigo)
@@ -259,7 +282,7 @@ def turno():
                 # Venceu o chefão: entra no nível seguinte com
                 # a vida restaurada, igual a quando morre e
                 # volta ao começo do nível.
-                personagem.vida = personagem.vida_maxima
+                personagem.vida = personagem.vida_maxima_total()
                 mensagem += " Nível completo! Vida restaurada."
             session.pop("inimigo", None)
             session["personagem"] = personagem.para_dicionario()
@@ -275,7 +298,7 @@ def turno():
         # Morreu: volta ao começo do nível, com vida cheia,
         # mantendo as moedas ganhas. É o farm do idle.
         mensagem = f"{personagem.nome} caiu! Volta ao começo do nível."
-        personagem.vida = personagem.vida_maxima
+        personagem.vida = personagem.vida_maxima_total()
         personagem.monstro = 0
         session.pop("inimigo", None)
         session["personagem"] = personagem.para_dicionario()
