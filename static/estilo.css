@@ -174,3 +174,18 @@ input {
     from { transform: translate(-50%, 0); opacity: 1; }
     to   { transform: translate(-50%, -50px); opacity: 0; }
 }
+
+/* Quem leva golpe treme e pisca em vermelho. O filter
+   pinta o sprite sem precisar de outra imagem. */
+@keyframes tremer {
+    0%   { transform: translateX(0); }
+    25%  { transform: translateX(-6px); }
+    50%  { transform: translateX(6px); }
+    75%  { transform: translateX(-4px); }
+    100% { transform: translateX(0); }
+}
+
+.levou-golpe {
+    animation: tremer 0.3s ease;
+    filter: brightness(1.6) sepia(1) hue-rotate(-50deg);
+}

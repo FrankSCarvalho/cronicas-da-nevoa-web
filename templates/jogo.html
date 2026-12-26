@@ -29,7 +29,7 @@
        morre, para os botões não dançarem. #}
     <div class="arena">
         <div class="lutador" id="lutador-personagem">
-            <img class="sprite" src="{{ url_for('static', filename='imagens/personagem.webp') }}" alt="Personagem">
+            <img class="sprite" id="sprite-personagem" src="{{ url_for('static', filename='imagens/personagem.webp') }}" alt="Personagem">
         </div>
         <div class="lutador" id="lutador-inimigo">
             <img class="sprite" id="sprite-inimigo" alt="Monstro">
@@ -64,8 +64,14 @@
         document.getElementById("nivel").textContent = dados.personagem.nivel + 1;
         document.getElementById("monstro").textContent = dados.personagem.monstro + 1;
         document.getElementById("mensagem").textContent = dados.mensagem;
-        if (dados.dano_no_inimigo > 0) mostrarDano("lutador-inimigo", dados.dano_no_inimigo);
-        if (dados.dano_no_personagem > 0) mostrarDano("lutador-personagem", dados.dano_no_personagem);
+        if (dados.dano_no_inimigo > 0) {
+            mostrarDano("lutador-inimigo", dados.dano_no_inimigo);
+            tremer("sprite-inimigo");
+        }
+        if (dados.dano_no_personagem > 0) {
+            mostrarDano("lutador-personagem", dados.dano_no_personagem);
+            tremer("sprite-personagem");
+        }
         document.getElementById("preco-ataque").textContent = dados.precos.ataque;
         document.getElementById("preco-defesa").textContent = dados.precos.defesa;
         document.getElementById("preco-vida").textContent = dados.precos.vida_maxima;
@@ -114,6 +120,16 @@
         numero.textContent = "-" + valor;
         lutador.appendChild(numero);
         setTimeout(() => numero.remove(), 900);
+    }
+    // Faz o sprite tremer e piscar em vermelho. Tirar e
+    // recolocar a classe no mesmo instante não reinicia a
+    // animação; ler o offsetWidth no meio força o
+    // navegador a recalcular a página entre uma e outra.
+    function tremer(spriteId) {
+        const sprite = document.getElementById(spriteId);
+        sprite.classList.remove("levou-golpe");
+        void sprite.offsetWidth;
+        sprite.classList.add("levou-golpe");
     }
     // Pede a compra ao servidor. Não atualiza a tela: o
     // próximo turno do relógio já traz a ficha nova.
