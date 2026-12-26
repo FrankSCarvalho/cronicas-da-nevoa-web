@@ -65,3 +65,25 @@ class Personagem:
     @classmethod
     def do_dicionario(cls, dados):
         return cls(**dados)
+
+
+# O inimigo é outra forma, parecida com a do personagem, mas
+# mais simples: sem mana, ouro nem experiência.
+# Cada encontro cria um inimigo novo a partir desta forma,
+# com vida cheia. Reaproveitar um objeto só faria o inimigo
+# morto voltar morto no encontro seguinte.
+class Inimigo:
+    # Sem valores padrão: cada inimigo nasce com os números
+    # dele, informados na criação.
+    def __init__(self, nome, vida, ataque, defesa):
+        self.nome = nome
+        self.vida = vida
+        self.ataque = ataque
+        self.defesa = defesa
+
+    def receber_dano(self, dano):
+        self.vida -= dano
+        return f"{self.nome} recebe {dano} de dano."
+
+    def esta_vivo(self):
+        return self.vida > 0
