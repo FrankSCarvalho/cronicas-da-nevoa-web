@@ -128,6 +128,25 @@ NIVEIS = [
 ]
 
 
+# Os próximos níveis nascem de fórmula, não de tabela
+# escrita na mão: cada nível multiplica os números do
+# nível 1 por 1,6 de novo. Dificuldade e moedas sobem
+# juntas, em crescimento composto, como juros.
+def gerar_nivel(nivel):
+    base = NIVEIS[0]
+    fator = 1.6 ** nivel
+    monstros = []
+    for receita in base:
+        monstros.append({
+            "nome": receita["nome"],
+            "vida": int(receita["vida"] * fator),
+            "ataque": int(receita["ataque"] * fator),
+            "defesa": int(receita["defesa"] * fator),
+            "moedas": int(receita["moedas"] * fator),
+        })
+    return monstros
+
+
 # Rota é um endereço do site ligado a uma função: quando o
 # jogador abre o endereço, o Flask chama a função, e o que
 # ela devolve é o que aparece na tela.
@@ -186,7 +205,7 @@ def turno():
     if not dados_inimigo:
         # Sem inimigo na mochila: nasce o monstro da vez, o
         # próximo da fila do nível, sem sorteio.
-        receita = NIVEIS[personagem.nivel][personagem.monstro]
+        receita = gerar_nivel(personagem.nivel)[personagem.monstro]
         inimigo = Inimigo(receita["nome"], receita["vida"],
                           receita["ataque"], receita["defesa"])
         mensagem = f"Um {inimigo.nome} surge da névoa!"
@@ -204,19 +223,16 @@ def turno():
         else:
             # Monstro caiu: moedas entram e o próximo da fila
             # assume. Se era o chefão, o último da lista, sobe
-            # o nível. Se era o último nível da tabela, fica
-            # nele repetindo, até criarmos os próximos.
-            receita = NIVEIS[personagem.nivel][personagem.monstro]
+            # o nível. Sempre existe próximo nível, porque a
+            # fórmula gera qualquer um.
+            receita = gerar_nivel(personagem.nivel)[personagem.monstro]
             personagem.moedas += receita["moedas"]
             mensagem = f"{inimigo.nome} caiu! +{receita['moedas']} moedas."
             personagem.monstro += 1
-            if personagem.monstro >= len(NIVEIS[personagem.nivel]):
+            if personagem.monstro >= len(gerar_nivel(personagem.nivel)):
                 personagem.monstro = 0
-                if personagem.nivel + 1 < len(NIVEIS):
-                    personagem.nivel += 1
-                    mensagem += " Nível completo!"
-                else:
-                    mensagem += " Nível completo! Repetindo o último nível."
+                personagem.nivel += 1
+                mensagem += " Nível completo!"
             session.pop("inimigo", None)
             session["personagem"] = personagem.para_dicionario()
             return jsonify({
