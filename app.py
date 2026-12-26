@@ -246,7 +246,11 @@ def turno():
             if personagem.monstro >= len(gerar_nivel(personagem.nivel)):
                 personagem.monstro = 0
                 personagem.nivel += 1
-                mensagem += " Nível completo!"
+                # Venceu o chefão: entra no nível seguinte com
+                # a vida restaurada, igual a quando morre e
+                # volta ao começo do nível.
+                personagem.vida = personagem.vida_maxima
+                mensagem += " Nível completo! Vida restaurada."
             session.pop("inimigo", None)
             session["personagem"] = personagem.para_dicionario()
             return jsonify({
