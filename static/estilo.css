@@ -189,3 +189,20 @@ input {
     animation: tremer 0.3s ease;
     filter: brightness(1.6) sepia(1) hue-rotate(-50deg);
 }
+
+/* Histórico das últimas mensagens: altura fixa com espaço
+   reservado, a mais nova no topo e as antigas apagando. */
+#historico {
+    height: 7.5em;
+    overflow: hidden;
+    font-style: italic;
+    color: #9fd8cb;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin: 0.5rem 0;
+}
+
+#historico li:nth-child(2) { opacity: 0.75; }
+#historico li:nth-child(3) { opacity: 0.55; }
+#historico li:nth-child(4) { opacity: 0.4; }
+#historico li:nth-child(5) { opacity: 0.28; }

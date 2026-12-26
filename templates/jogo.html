@@ -37,7 +37,7 @@
     </div>
     <p id="inimigo"></p>
     <div class="barra" id="caixa-barra-inimigo"><div id="barra-inimigo" class="preenchimento"></div></div>
-    <p id="mensagem"></p>
+    <ul id="historico"></ul>
     {# Loja de atributos: o botão só pede a compra; quem
        confere as moedas e cobra é a rota no servidor. #}
     <p class="loja">
@@ -63,7 +63,16 @@
         document.getElementById("moedas").textContent = dados.personagem.moedas;
         document.getElementById("nivel").textContent = dados.personagem.nivel + 1;
         document.getElementById("monstro").textContent = dados.personagem.monstro + 1;
-        document.getElementById("mensagem").textContent = dados.mensagem;
+        // Histórico: a mensagem nova entra no topo e o que
+        // passar de cinco sai, para a lista não crescer
+        // para sempre a cada segundo.
+        const historico = document.getElementById("historico");
+        const item = document.createElement("li");
+        item.textContent = dados.mensagem;
+        historico.prepend(item);
+        while (historico.children.length > 5) {
+            historico.lastChild.remove();
+        }
         if (dados.dano_no_inimigo > 0) {
             mostrarDano("lutador-inimigo", dados.dano_no_inimigo);
             tremer("sprite-inimigo");
