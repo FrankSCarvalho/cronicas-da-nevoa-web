@@ -234,10 +234,16 @@ def turno():
         inimigo.receber_dano(dano)
         mensagem = f"{personagem.nome} causa {dano} de dano em {inimigo.nome}."
         if inimigo.esta_vivo():
-            dano_inimigo = max(1, inimigo.ataque - personagem.defesa)
-            dano_no_personagem = dano_inimigo
-            personagem.receber_dano(dano_inimigo)
-            mensagem += f" {inimigo.nome} revida com {dano_inimigo}."
+            # Defesa que cobre o ataque zera o dano: o golpe
+            # é defendido. O dano do personagem mantém o
+            # mínimo de 1, para a luta nunca travar.
+            dano_inimigo = max(0, inimigo.ataque - personagem.defesa)
+            if dano_inimigo > 0:
+                dano_no_personagem = dano_inimigo
+                personagem.receber_dano(dano_inimigo)
+                mensagem += f" {inimigo.nome} revida com {dano_inimigo}."
+            else:
+                mensagem += f" {personagem.nome} defendeu o ataque!"
         else:
             # Monstro caiu: moedas entram e o próximo da fila
             # assume. Se era o chefão, o último da lista, sobe
