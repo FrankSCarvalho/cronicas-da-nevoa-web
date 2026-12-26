@@ -293,6 +293,7 @@ def turno():
                 "precos": precos_atuais(personagem),
                 "dano_no_inimigo": dano_no_inimigo,
                 "dano_no_personagem": dano_no_personagem,
+                "pontos_reboot_agora": pontos_do_reboot(personagem.nivel),
             })
     if not personagem.esta_vivo():
         # Morreu: volta ao começo do nível, com vida cheia,
@@ -309,6 +310,7 @@ def turno():
             "precos": precos_atuais(personagem),
             "dano_no_inimigo": dano_no_inimigo,
             "dano_no_personagem": dano_no_personagem,
+            "pontos_reboot_agora": pontos_do_reboot(personagem.nivel),
         })
     receita_atual = gerar_nivel(personagem.nivel)[personagem.monstro]
     session["inimigo"] = {
@@ -329,6 +331,7 @@ def turno():
         "precos": precos_atuais(personagem),
         "dano_no_inimigo": dano_no_inimigo,
         "dano_no_personagem": dano_no_personagem,
+        "pontos_reboot_agora": pontos_do_reboot(personagem.nivel),
     })
 
 
@@ -384,6 +387,39 @@ def comprar(atributo):
         personagem.vida += 10
     session["personagem"] = personagem.para_dicionario()
     return jsonify({"personagem": personagem.para_dicionario()})
+
+
+# Pontos do reboot pelos níveis completados na jornada:
+# soma de 1 até o nível. Completou 1 nível, 1 ponto;
+# chegou ao nível 3 da tela, 3 pontos; nível 5, 10 pontos.
+# Quanto mais longe, mais rende rebootar.
+def pontos_do_reboot(nivel):
+    return nivel * (nivel + 1) // 2
+
+
+# Reboot: reinicia do zero em troca de pontos permanentes.
+# Nasce um personagem novo carregando só nome, pontos e
+# bônus do antigo: o que não foi copiado, zerou, inclusive
+# equipamentos quando existirem.
+@app.route("/reboot", methods=["POST"])
+def reboot():
+    dados = session.get("personagem")
+    if not dados:
+        return jsonify({"erro": "sem personagem"}), 400
+    personagem = Personagem.do_dicionario(dados)
+    ganhos = pontos_do_reboot(personagem.nivel)
+    novo = Personagem(
+        personagem.nome,
+        pontos_reboot=personagem.pontos_reboot + ganhos,
+        bonus_ataque=personagem.bonus_ataque,
+        bonus_defesa=personagem.bonus_defesa,
+        bonus_vida=personagem.bonus_vida,
+    )
+    novo.vida = novo.vida_maxima_total()
+    session.pop("inimigo", None)
+    session["personagem"] = novo.para_dicionario()
+    return jsonify({"personagem": novo.para_dicionario(),
+                    "pontos_ganhos": ganhos})
 
 
 # Recomeçar do zero: esvazia a mochila da sessão inteira,

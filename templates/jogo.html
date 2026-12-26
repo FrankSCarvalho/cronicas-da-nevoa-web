@@ -45,6 +45,11 @@
         <button id="botao-defesa" onclick="comprar('defesa')"><span>+1 Defesa</span><span><span id="preco-defesa">20</span> moedas</span></button>
         <button id="botao-vida" onclick="comprar('vida_maxima')"><span>+10 Vida</span><span><span id="preco-vida">20</span> moedas</span></button>
     </p>
+    {# Reboot: reinicia do zero em troca de pontos
+       permanentes. O botão mostra quanto rende agora. #}
+    <p>
+        <button onclick="reboot()">Reboot (+<span id="pontos-reboot">0</span> pontos)</button>
+    </p>
     <form method="post" action="/recomecar">
         <button type="submit">Recomeçar do zero</button>
     </form>
@@ -84,6 +89,7 @@
         document.getElementById("preco-ataque").textContent = dados.precos.ataque;
         document.getElementById("preco-defesa").textContent = dados.precos.defesa;
         document.getElementById("preco-vida").textContent = dados.precos.vida_maxima;
+        document.getElementById("pontos-reboot").textContent = dados.pontos_reboot_agora;
         // Botão acende quando as moedas cobrem o preço.
         // O toggle liga a classe se a condição for
         // verdadeira e desliga se for falsa.
@@ -144,6 +150,12 @@
     // próximo turno do relógio já traz a ficha nova.
     async function comprar(atributo) {
         await fetch("/comprar/" + atributo, { method: "POST" });
+    }
+    // Pede o reboot ao servidor. A confirmação protege
+    // contra clique sem querer: o progresso zera mesmo.
+    async function reboot() {
+        if (!confirm("Rebootar? O progresso zera e você ganha os pontos mostrados no botão.")) return;
+        await fetch("/reboot", { method: "POST" });
     }
     setInterval(turno, 1000);
     </script>
