@@ -20,7 +20,8 @@ class Personagem:
     # vida = vida_maxima. Comprar vida com moedas sobe o teto.
     def __init__(self, nome, vida=100, mana=50, ataque=10, defesa=5,
                  ouro=0, xp=0, vida_maxima=100, moedas=0, nivel=0,
-                 monstro=0):
+                 monstro=0, compras_ataque=0, compras_defesa=0,
+                 compras_vida_maxima=0):
         # Atributo é uma característica guardada no objeto.
         # O self quer dizer "este personagem aqui": é ele que
         # separa a ficha de um jogador da ficha do outro.
@@ -35,6 +36,11 @@ class Personagem:
         self.moedas = moedas
         self.nivel = nivel
         self.monstro = monstro
+        # Quantas vezes cada atributo já foi comprado: é o
+        # que faz o preço subir a cada compra.
+        self.compras_ataque = compras_ataque
+        self.compras_defesa = compras_defesa
+        self.compras_vida_maxima = compras_vida_maxima
 
     # Método é uma ação que o personagem sabe fazer.
     # Atributo é o que ele tem; método é o que ele faz.
@@ -68,6 +74,9 @@ class Personagem:
             "moedas": self.moedas,
             "nivel": self.nivel,
             "monstro": self.monstro,
+            "compras_ataque": self.compras_ataque,
+            "compras_defesa": self.compras_defesa,
+            "compras_vida_maxima": self.compras_vida_maxima,
         }
 
     # Caminho inverso: recebe o dicionário que saiu da mochila
@@ -239,6 +248,7 @@ def turno():
                 "personagem": personagem.para_dicionario(),
                 "inimigo": None,
                 "mensagem": mensagem,
+                "precos": precos_atuais(personagem),
             })
     if not personagem.esta_vivo():
         # Morreu: volta ao começo do nível, com vida cheia,
@@ -252,6 +262,7 @@ def turno():
             "personagem": personagem.para_dicionario(),
             "inimigo": None,
             "mensagem": mensagem,
+            "precos": precos_atuais(personagem),
         })
     session["inimigo"] = {
         "nome": inimigo.nome,
@@ -264,6 +275,7 @@ def turno():
         "personagem": personagem.para_dicionario(),
         "inimigo": session["inimigo"],
         "mensagem": mensagem,
+        "precos": precos_atuais(personagem),
     })
 
 
@@ -271,6 +283,21 @@ def turno():
 # tabela. O navegador só pede a compra; a rota confere as
 # moedas e cobra o preço daqui.
 PRECOS = {"ataque": 20, "defesa": 20, "vida_maxima": 20}
+
+
+# O preço sobe 15% a cada compra do mesmo atributo, em
+# crescimento composto: 20, 23, 26, 30... É o que mantém o
+# farm necessário nos níveis altos.
+def preco(atributo, compras):
+    return int(PRECOS[atributo] * (1.15 ** compras))
+
+
+def precos_atuais(personagem):
+    return {
+        "ataque": preco("ataque", personagem.compras_ataque),
+        "defesa": preco("defesa", personagem.compras_defesa),
+        "vida_maxima": preco("vida_maxima", personagem.compras_vida_maxima),
+    }
 
 
 # O nome do atributo vem no próprio endereço:
@@ -282,10 +309,17 @@ def comprar(atributo):
     if not dados or atributo not in PRECOS:
         return jsonify({"erro": "compra inválida"}), 400
     personagem = Personagem.do_dicionario(dados)
-    preco = PRECOS[atributo]
-    if personagem.moedas < preco:
+    # O contador muda conforme o botão: compras_ataque,
+    # compras_defesa ou compras_vida_maxima. O getattr lê o
+    # atributo pelo nome guardado na variável.
+    contador = "compras_" + atributo
+    preco_atual = preco(atributo, getattr(personagem, contador))
+    if personagem.moedas < preco_atual:
         return jsonify({"erro": "moedas insuficientes"}), 400
-    personagem.moedas -= preco
+    personagem.moedas -= preco_atual
+    # O setattr grava o valor novo no atributo de nome
+    # variável: é o par do getattr.
+    setattr(personagem, contador, getattr(personagem, contador) + 1)
     if atributo == "ataque":
         personagem.ataque += 1
     elif atributo == "defesa":

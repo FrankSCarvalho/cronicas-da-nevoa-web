@@ -24,9 +24,9 @@
     {# Loja de atributos: o botão só pede a compra; quem
        confere as moedas e cobra é a rota no servidor. #}
     <p>
-        <button onclick="comprar('ataque')">+1 Ataque (20 moedas)</button>
-        <button onclick="comprar('defesa')">+1 Defesa (20 moedas)</button>
-        <button onclick="comprar('vida_maxima')">+10 Vida (20 moedas)</button>
+        <button onclick="comprar('ataque')">+1 Ataque (<span id="preco-ataque">20</span> moedas)</button>
+        <button onclick="comprar('defesa')">+1 Defesa (<span id="preco-defesa">20</span> moedas)</button>
+        <button onclick="comprar('vida_maxima')">+10 Vida (<span id="preco-vida">20</span> moedas)</button>
     </p>
     <form method="post" action="/recomecar">
         <button type="submit">Recomeçar do zero</button>
@@ -46,6 +46,9 @@
         document.getElementById("nivel").textContent = dados.personagem.nivel + 1;
         document.getElementById("monstro").textContent = dados.personagem.monstro + 1;
         document.getElementById("mensagem").textContent = dados.mensagem;
+        document.getElementById("preco-ataque").textContent = dados.precos.ataque;
+        document.getElementById("preco-defesa").textContent = dados.precos.defesa;
+        document.getElementById("preco-vida").textContent = dados.precos.vida_maxima;
         const inimigo = document.getElementById("inimigo");
         if (dados.inimigo) {
             inimigo.textContent = dados.inimigo.nome + " — vida " + dados.inimigo.vida;
