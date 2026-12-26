@@ -176,18 +176,19 @@ input {
 }
 
 /* Quem leva golpe treme e pisca em vermelho. O filter
-   pinta o sprite sem precisar de outra imagem. */
+   mora dentro dos keyframes, para nascer e morrer junto
+   com a animação: fora dela, o vermelho ficava para
+   sempre enquanto a classe estivesse no sprite. */
 @keyframes tremer {
-    0%   { transform: translateX(0); }
-    25%  { transform: translateX(-6px); }
-    50%  { transform: translateX(6px); }
-    75%  { transform: translateX(-4px); }
-    100% { transform: translateX(0); }
+    0%   { transform: translateX(0); filter: none; }
+    25%  { transform: translateX(-6px); filter: brightness(1.6) sepia(1) hue-rotate(-50deg); }
+    50%  { transform: translateX(6px); filter: brightness(1.6) sepia(1) hue-rotate(-50deg); }
+    75%  { transform: translateX(-4px); filter: brightness(1.6) sepia(1) hue-rotate(-50deg); }
+    100% { transform: translateX(0); filter: none; }
 }
 
 .levou-golpe {
     animation: tremer 0.3s ease;
-    filter: brightness(1.6) sepia(1) hue-rotate(-50deg);
 }
 
 /* Histórico das últimas mensagens: altura fixa com espaço
