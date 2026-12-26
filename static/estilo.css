@@ -119,3 +119,24 @@ input {
     width: auto;
     image-rendering: pixelated;
 }
+
+/* Loja de atributos: três botões quadrados em fileira.
+   O display flex coloca um ao lado do outro; largura e
+   altura iguais fazem o quadrado. O botão Recomeçar fica
+   fora da loja, retangular e sozinho. */
+.loja {
+    display: flex;
+    gap: 0.6rem;
+    justify-content: center;
+}
+
+.loja button {
+    width: 110px;
+    height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    margin: 0;
+}

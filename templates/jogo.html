@@ -36,10 +36,10 @@
     <p id="mensagem"></p>
     {# Loja de atributos: o botão só pede a compra; quem
        confere as moedas e cobra é a rota no servidor. #}
-    <p>
-        <button onclick="comprar('ataque')">+1 Ataque (<span id="preco-ataque">20</span> moedas)</button>
-        <button onclick="comprar('defesa')">+1 Defesa (<span id="preco-defesa">20</span> moedas)</button>
-        <button onclick="comprar('vida_maxima')">+10 Vida (<span id="preco-vida">20</span> moedas)</button>
+    <p class="loja">
+        <button id="botao-ataque" onclick="comprar('ataque')"><span>+1 Ataque</span><span><span id="preco-ataque">20</span> moedas</span></button>
+        <button id="botao-defesa" onclick="comprar('defesa')"><span>+1 Defesa</span><span><span id="preco-defesa">20</span> moedas</span></button>
+        <button id="botao-vida" onclick="comprar('vida_maxima')"><span>+10 Vida</span><span><span id="preco-vida">20</span> moedas</span></button>
     </p>
     <form method="post" action="/recomecar">
         <button type="submit">Recomeçar do zero</button>
