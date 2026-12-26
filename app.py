@@ -87,3 +87,14 @@ class Inimigo:
 
     def esta_vivo(self):
         return self.vida > 0
+
+
+# Tabela de encontros: guarda os números de cada inimigo,
+# não inimigos prontos. O inimigo de verdade só nasce na
+# hora do encontro, com vida cheia, usando estes números.
+# Nome em maiúsculas é a convenção de constante: valor que
+# não muda enquanto o jogo roda.
+ENCONTROS = {
+    "Goblin": {"vida": 30, "ataque": 5, "defesa": 3},
+    "Lobo": {"vida": 36, "ataque": 6, "defesa": 3},
+}
