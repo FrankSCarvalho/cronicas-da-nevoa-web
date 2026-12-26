@@ -122,17 +122,17 @@ class Inimigo:
 NIVEIS = [
     # Nível 1
     [
-        {"nome": "Rato da Névoa", "vida": 20, "ataque": 4, "defesa": 1, "moedas": 5},
-        {"nome": "Morcego Cego", "vida": 24, "ataque": 5, "defesa": 1, "moedas": 6},
-        {"nome": "Goblin", "vida": 30, "ataque": 5, "defesa": 3, "moedas": 8},
-        {"nome": "Lobo", "vida": 36, "ataque": 6, "defesa": 3, "moedas": 10},
-        {"nome": "Aranha da Trilha", "vida": 40, "ataque": 7, "defesa": 2, "moedas": 12},
-        {"nome": "Bandido", "vida": 48, "ataque": 8, "defesa": 4, "moedas": 15},
-        {"nome": "Esqueleto", "vida": 55, "ataque": 9, "defesa": 4, "moedas": 18},
-        {"nome": "Orc", "vida": 65, "ataque": 10, "defesa": 5, "moedas": 22},
-        {"nome": "Troll Jovem", "vida": 78, "ataque": 12, "defesa": 6, "moedas": 28},
-        {"nome": "Guardião da Ponte", "vida": 90, "ataque": 13, "defesa": 7, "moedas": 35},
-        {"nome": "Chefão: Ogro da Névoa", "vida": 130, "ataque": 16, "defesa": 8, "moedas": 80},
+        {"nome": "Rato da Névoa", "imagem": "rato-da-nevoa.webp", "vida": 20, "ataque": 4, "defesa": 1, "moedas": 5},
+        {"nome": "Morcego Cego", "imagem": "morcego-cego.webp", "vida": 24, "ataque": 5, "defesa": 1, "moedas": 6},
+        {"nome": "Goblin", "imagem": "goblin.webp", "vida": 30, "ataque": 5, "defesa": 3, "moedas": 8},
+        {"nome": "Lobo", "imagem": "lobo.webp", "vida": 36, "ataque": 6, "defesa": 3, "moedas": 10},
+        {"nome": "Aranha da Trilha", "imagem": "aranha-da-trilha.webp", "vida": 40, "ataque": 7, "defesa": 2, "moedas": 12},
+        {"nome": "Bandido", "imagem": "bandido.webp", "vida": 48, "ataque": 8, "defesa": 4, "moedas": 15},
+        {"nome": "Esqueleto", "imagem": "esqueleto.webp", "vida": 55, "ataque": 9, "defesa": 4, "moedas": 18},
+        {"nome": "Orc", "imagem": "orc.webp", "vida": 65, "ataque": 10, "defesa": 5, "moedas": 22},
+        {"nome": "Troll Jovem", "imagem": "troll-jovem.webp", "vida": 78, "ataque": 12, "defesa": 6, "moedas": 28},
+        {"nome": "Guardião da Ponte", "imagem": "guardiao-da-ponte.webp", "vida": 90, "ataque": 13, "defesa": 7, "moedas": 35},
+        {"nome": "Chefão: Ogro da Névoa", "imagem": "ogro-da-nevoa.webp", "vida": 130, "ataque": 16, "defesa": 8, "moedas": 80},
     ],
 ]
 
@@ -148,6 +148,7 @@ def gerar_nivel(nivel):
     for receita in base:
         monstros.append({
             "nome": receita["nome"],
+            "imagem": receita["imagem"],
             "vida": int(receita["vida"] * fator),
             "ataque": int(receita["ataque"] * fator),
             "defesa": int(receita["defesa"] * fator),
@@ -268,8 +269,10 @@ def turno():
             "mensagem": mensagem,
             "precos": precos_atuais(personagem),
         })
+    receita_atual = gerar_nivel(personagem.nivel)[personagem.monstro]
     session["inimigo"] = {
         "nome": inimigo.nome,
+        "imagem": receita_atual["imagem"],
         "vida": inimigo.vida,
         # A vida máxima vai junto para a página calcular a
         # porcentagem da barra de vida do inimigo.

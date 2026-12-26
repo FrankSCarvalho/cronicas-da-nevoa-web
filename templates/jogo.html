@@ -24,6 +24,13 @@
         <li>Defesa: <span id="defesa">{{ personagem.defesa }}</span></li>
         <li>Moedas: <span id="moedas">{{ personagem.moedas }}</span></li>
     </ul>
+    {# Arena: personagem de um lado, monstro do outro.
+       O espaço do monstro fica reservado mesmo quando ele
+       morre, para os botões não dançarem. #}
+    <div class="arena">
+        <img class="sprite" src="{{ url_for('static', filename='imagens/personagem.webp') }}" alt="Personagem">
+        <img class="sprite" id="sprite-inimigo" alt="Monstro">
+    </div>
     <p id="inimigo"></p>
     <div class="barra" id="caixa-barra-inimigo"><div id="barra-inimigo" class="preenchimento"></div></div>
     <p id="mensagem"></p>
@@ -65,13 +72,17 @@
         barra.style.background = porcentagem > 50 ? "#3fae6a" : porcentagem > 25 ? "#d9a441" : "#c0392b";
         const inimigo = document.getElementById("inimigo");
         const caixa = document.getElementById("caixa-barra-inimigo");
+        const sprite = document.getElementById("sprite-inimigo");
         if (dados.inimigo) {
             inimigo.textContent = dados.inimigo.nome + " — vida " + dados.inimigo.vida;
+            sprite.src = "/static/imagens/" + dados.inimigo.imagem;
+            sprite.style.visibility = "visible";
             caixa.style.visibility = "visible";
             document.getElementById("barra-inimigo").style.width =
                 (100 * dados.inimigo.vida / dados.inimigo.vida_maxima) + "%";
         } else {
             inimigo.textContent = "";
+            sprite.style.visibility = "hidden";
             // Esconde mantendo o espaço reservado: com
             // display none, tudo abaixo subia e os botões
             // dançavam na tela a cada inimigo morto.
