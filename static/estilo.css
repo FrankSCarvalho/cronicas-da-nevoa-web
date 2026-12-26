@@ -150,3 +150,27 @@ input {
     box-shadow: 0 0 14px rgba(63, 174, 106, 0.55);
     color: #eafff1;
 }
+
+/* Número de dano flutuando sobre o sprite: nasce no
+   turno, sobe apagando e é removido pelo JavaScript. */
+.lutador {
+    position: relative;
+}
+
+.dano-flutuante {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffd166;
+    font-weight: bold;
+    font-size: 1.3rem;
+    text-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+    animation: subir 0.9s ease-out forwards;
+    pointer-events: none;
+}
+
+@keyframes subir {
+    from { transform: translate(-50%, 0); opacity: 1; }
+    to   { transform: translate(-50%, -50px); opacity: 0; }
+}

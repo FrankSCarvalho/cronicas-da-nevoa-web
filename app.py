@@ -212,6 +212,8 @@ def turno():
         return jsonify({"erro": "sem personagem"}), 400
     personagem = Personagem.do_dicionario(dados)
     dados_inimigo = session.get("inimigo")
+    dano_no_inimigo = 0
+    dano_no_personagem = 0
     if not dados_inimigo:
         # Sem inimigo na mochila: nasce o monstro da vez, o
         # próximo da fila do nível, sem sorteio.
@@ -228,10 +230,12 @@ def turno():
         # Dano é ataque menos defesa, com mínimo de 1 para a
         # luta nunca travar.
         dano = max(1, personagem.ataque - inimigo.defesa)
+        dano_no_inimigo = dano
         inimigo.receber_dano(dano)
         mensagem = f"{personagem.nome} causa {dano} de dano em {inimigo.nome}."
         if inimigo.esta_vivo():
             dano_inimigo = max(1, inimigo.ataque - personagem.defesa)
+            dano_no_personagem = dano_inimigo
             personagem.receber_dano(dano_inimigo)
             mensagem += f" {inimigo.nome} revida com {dano_inimigo}."
         else:
@@ -258,6 +262,8 @@ def turno():
                 "inimigo": None,
                 "mensagem": mensagem,
                 "precos": precos_atuais(personagem),
+                "dano_no_inimigo": dano_no_inimigo,
+                "dano_no_personagem": dano_no_personagem,
             })
     if not personagem.esta_vivo():
         # Morreu: volta ao começo do nível, com vida cheia,
@@ -272,6 +278,8 @@ def turno():
             "inimigo": None,
             "mensagem": mensagem,
             "precos": precos_atuais(personagem),
+            "dano_no_inimigo": dano_no_inimigo,
+            "dano_no_personagem": dano_no_personagem,
         })
     receita_atual = gerar_nivel(personagem.nivel)[personagem.monstro]
     session["inimigo"] = {
@@ -290,6 +298,8 @@ def turno():
         "inimigo": session["inimigo"],
         "mensagem": mensagem,
         "precos": precos_atuais(personagem),
+        "dano_no_inimigo": dano_no_inimigo,
+        "dano_no_personagem": dano_no_personagem,
     })
 
 

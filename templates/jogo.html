@@ -28,8 +28,12 @@
        O espaço do monstro fica reservado mesmo quando ele
        morre, para os botões não dançarem. #}
     <div class="arena">
-        <img class="sprite" src="{{ url_for('static', filename='imagens/personagem.webp') }}" alt="Personagem">
-        <img class="sprite" id="sprite-inimigo" alt="Monstro">
+        <div class="lutador" id="lutador-personagem">
+            <img class="sprite" src="{{ url_for('static', filename='imagens/personagem.webp') }}" alt="Personagem">
+        </div>
+        <div class="lutador" id="lutador-inimigo">
+            <img class="sprite" id="sprite-inimigo" alt="Monstro">
+        </div>
     </div>
     <p id="inimigo"></p>
     <div class="barra" id="caixa-barra-inimigo"><div id="barra-inimigo" class="preenchimento"></div></div>
@@ -60,6 +64,8 @@
         document.getElementById("nivel").textContent = dados.personagem.nivel + 1;
         document.getElementById("monstro").textContent = dados.personagem.monstro + 1;
         document.getElementById("mensagem").textContent = dados.mensagem;
+        if (dados.dano_no_inimigo > 0) mostrarDano("lutador-inimigo", dados.dano_no_inimigo);
+        if (dados.dano_no_personagem > 0) mostrarDano("lutador-personagem", dados.dano_no_personagem);
         document.getElementById("preco-ataque").textContent = dados.precos.ataque;
         document.getElementById("preco-defesa").textContent = dados.precos.defesa;
         document.getElementById("preco-vida").textContent = dados.precos.vida_maxima;
@@ -97,6 +103,17 @@
             // dançavam na tela a cada inimigo morto.
             caixa.style.visibility = "hidden";
         }
+    }
+    // Cria o número de dano sobre o sprite e remove um
+    // segundo depois, para a página não acumular elementos
+    // invisíveis a cada turno.
+    function mostrarDano(lutadorId, valor) {
+        const lutador = document.getElementById(lutadorId);
+        const numero = document.createElement("span");
+        numero.className = "dano-flutuante";
+        numero.textContent = "-" + valor;
+        lutador.appendChild(numero);
+        setTimeout(() => numero.remove(), 900);
     }
     // Pede a compra ao servidor. Não atualiza a tela: o
     // próximo turno do relógio já traz a ficha nova.
