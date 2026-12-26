@@ -118,3 +118,19 @@ def inicio():
             return redirect("/jogo")
     # Só abriu a página: mostra o formulário pedindo o nome.
     return render_template("inicio.html")
+
+
+# Página do jogo: tira o dicionário da mochila da sessão e
+# reconstrói o personagem de verdade para mostrar a ficha.
+@app.route("/jogo")
+def jogo():
+    # O get devolve None se a mochila estiver vazia, em vez
+    # de dar erro.
+    dados = session.get("personagem")
+    # Quem chega sem personagem criado volta para o início.
+    if not dados:
+        return redirect("/")
+    personagem = Personagem.do_dicionario(dados)
+    # Entrega o personagem ao template, para a página exibir
+    # nome, vida, mana e o resto da ficha.
+    return render_template("jogo.html", personagem=personagem)
