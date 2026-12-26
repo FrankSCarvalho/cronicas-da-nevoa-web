@@ -251,6 +251,38 @@ def turno():
     })
 
 
+# Loja de atributos: quem manda no preço é o servidor, nesta
+# tabela. O navegador só pede a compra; a rota confere as
+# moedas e cobra o preço daqui.
+PRECOS = {"ataque": 20, "defesa": 20, "vida_maxima": 20}
+
+
+# O nome do atributo vem no próprio endereço:
+# /comprar/ataque, /comprar/defesa, /comprar/vida_maxima.
+# Uma rota só cuida das três compras.
+@app.route("/comprar/<atributo>", methods=["POST"])
+def comprar(atributo):
+    dados = session.get("personagem")
+    if not dados or atributo not in PRECOS:
+        return jsonify({"erro": "compra inválida"}), 400
+    personagem = Personagem.do_dicionario(dados)
+    preco = PRECOS[atributo]
+    if personagem.moedas < preco:
+        return jsonify({"erro": "moedas insuficientes"}), 400
+    personagem.moedas -= preco
+    if atributo == "ataque":
+        personagem.ataque += 1
+    elif atributo == "defesa":
+        personagem.defesa += 1
+    else:
+        # Comprar vida sobe o teto e a vida atual junto, para
+        # valer na hora, no meio da luta.
+        personagem.vida_maxima += 10
+        personagem.vida += 10
+    session["personagem"] = personagem.para_dicionario()
+    return jsonify({"personagem": personagem.para_dicionario()})
+
+
 # Recomeçar do zero: esvazia a mochila da sessão inteira,
 # personagem e inimigo somem, e volta para a página que
 # pede o nome. Facilita testar o jogo do começo.

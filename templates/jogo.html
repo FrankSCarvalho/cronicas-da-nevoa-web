@@ -21,6 +21,13 @@
     </ul>
     <p id="inimigo"></p>
     <p id="mensagem"></p>
+    {# Loja de atributos: o botão só pede a compra; quem
+       confere as moedas e cobra é a rota no servidor. #}
+    <p>
+        <button onclick="comprar('ataque')">+1 Ataque (20 moedas)</button>
+        <button onclick="comprar('defesa')">+1 Defesa (20 moedas)</button>
+        <button onclick="comprar('vida_maxima')">+10 Vida (20 moedas)</button>
+    </p>
     <form method="post" action="/recomecar">
         <button type="submit">Recomeçar do zero</button>
     </form>
@@ -45,6 +52,11 @@
         } else {
             inimigo.textContent = "";
         }
+    }
+    // Pede a compra ao servidor. Não atualiza a tela: o
+    // próximo turno do relógio já traz a ficha nova.
+    async function comprar(atributo) {
+        await fetch("/comprar/" + atributo, { method: "POST" });
     }
     setInterval(turno, 1000);
     </script>
