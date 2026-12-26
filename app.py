@@ -194,6 +194,15 @@ def explorar():
     return redirect("/jogo")
 
 
+# Recomeçar do zero: esvazia a mochila da sessão inteira,
+# personagem e inimigo somem, e volta para a página que
+# pede o nome. Facilita testar o jogo do começo.
+@app.route("/recomecar", methods=["POST"])
+def recomecar():
+    session.clear()
+    return redirect("/")
+
+
 # Liga o servidor de teste do Flask só quando este arquivo é
 # executado diretamente, com python app.py. Se outro arquivo
 # importar o app.py, este trecho não roda.
