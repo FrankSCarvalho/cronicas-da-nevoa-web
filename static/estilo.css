@@ -207,3 +207,19 @@ input {
 #historico li:nth-child(3) { opacity: 0.55; }
 #historico li:nth-child(4) { opacity: 0.4; }
 #historico li:nth-child(5) { opacity: 0.28; }
+
+/* Tela de distribuição do reboot: camada sobre o cartão,
+   fundo escuro semitransparente, jogo congelado atrás. */
+#tela-reboot {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 11, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
+#tela-reboot .cartao {
+    text-align: center;
+}

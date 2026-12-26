@@ -65,6 +65,22 @@
         <button type="submit">Recomeçar do zero</button>
     </form>
     </main>
+    {# Tela do reboot: o jogo para, o jogador distribui os
+       pontos e só depois a jornada recomeça. #}
+    <div id="tela-reboot">
+        <div class="cartao">
+            <h1>Reboot!</h1>
+            <p>Você ganhou <span id="pontos-ganhos">0</span> pontos.
+               Distribua nos atributos — é para sempre.</p>
+            <p>Pontos restantes: <span id="pontos-restantes">0</span></p>
+            <p class="loja">
+                <button onclick="distribuirNaTela('ataque')"><span>+1 Ataque</span><span>permanente</span></button>
+                <button onclick="distribuirNaTela('defesa')"><span>+1 Defesa</span><span>permanente</span></button>
+                <button onclick="distribuirNaTela('vida')"><span>+10 Vida</span><span>permanente</span></button>
+            </p>
+            <button onclick="fecharTelaReboot()">Começar a nova jornada</button>
+        </div>
+    </div>
     <script>
     // O relógio do idle: a cada segundo, chama a rota /turno
     // sem recarregar a página e escreve os números novos nas
@@ -170,11 +186,31 @@
     async function comprar(atributo) {
         await fetch("/comprar/" + atributo, { method: "POST" });
     }
-    // Pede o reboot ao servidor. A confirmação protege
-    // contra clique sem querer: o progresso zera mesmo.
+    // Reboot: confirma, pede ao servidor, para o relógio e
+    // abre a tela de distribuir os pontos. O jogo só volta
+    // quando a tela fecha.
     async function reboot() {
         if (!confirm("Rebootar? O progresso zera e você ganha os pontos mostrados no botão.")) return;
-        await fetch("/reboot", { method: "POST" });
+        const resposta = await fetch("/reboot", { method: "POST" });
+        const dados = await resposta.json();
+        clearInterval(relogio);
+        document.getElementById("pontos-ganhos").textContent = dados.pontos_ganhos;
+        document.getElementById("pontos-restantes").textContent = dados.personagem.pontos_reboot;
+        document.getElementById("tela-reboot").style.display = "flex";
+    }
+    // Distribui um ponto na tela e atualiza o contador.
+    // Sem confirmação aqui: a tela já é o momento da escolha.
+    async function distribuirNaTela(atributo) {
+        const resposta = await fetch("/distribuir/" + atributo, { method: "POST" });
+        if (!resposta.ok) return;
+        const dados = await resposta.json();
+        document.getElementById("pontos-restantes").textContent = dados.personagem.pontos_reboot;
+    }
+    // Fecha a tela e religa o relógio: a nova jornada
+    // começa já com os bônus distribuídos.
+    function fecharTelaReboot() {
+        document.getElementById("tela-reboot").style.display = "none";
+        relogio = setInterval(turno, 1000);
     }
     // Distribui um ponto de reboot. Para sempre, sem
     // redistribuir, então confirma antes.
@@ -182,7 +218,7 @@
         if (!confirm("Distribuir 1 ponto em " + atributo + " para sempre?")) return;
         await fetch("/distribuir/" + atributo, { method: "POST" });
     }
-    setInterval(turno, 1000);
+    let relogio = setInterval(turno, 1000);
     </script>
 </body>
 </html>
