@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, session, redirect
+from flask import Flask, render_template, request, session, redirect, jsonify
 import os
 import random
 
@@ -171,27 +171,84 @@ def jogo():
     )
 
 
-# Explorar é ação, não visita: só aceita POST, o envio do
-# formulário. Abrir o endereço digitando não sorteia nada.
-@app.route("/explorar", methods=["POST"])
-def explorar():
+# O coração do idle: resolve um segundo de combate.
+# Quem chama é o relógio em JavaScript da página, a cada
+# segundo. A resposta vai em JSON, com a ficha nova, o
+# inimigo como ficou e a mensagem do turno, para a página
+# atualizar a tela sem recarregar.
+@app.route("/turno", methods=["POST"])
+def turno():
     dados = session.get("personagem")
     if not dados:
-        return redirect("/")
-    # Sorteia um nome da tabela de encontros.
-    nome = random.choice(list(ENCONTROS))
-    # Nasce o inimigo novo, com vida cheia, usando os números
-    # da tabela. O ** espalha vida, ataque e defesa.
-    inimigo = Inimigo(nome, **ENCONTROS[nome])
-    # O inimigo entra na mochila como dicionário, ao lado do
-    # personagem.
+        return jsonify({"erro": "sem personagem"}), 400
+    personagem = Personagem.do_dicionario(dados)
+    dados_inimigo = session.get("inimigo")
+    if not dados_inimigo:
+        # Sem inimigo na mochila: nasce o monstro da vez, o
+        # próximo da fila do nível, sem sorteio.
+        receita = NIVEIS[personagem.nivel][personagem.monstro]
+        inimigo = Inimigo(receita["nome"], receita["vida"],
+                          receita["ataque"], receita["defesa"])
+        mensagem = f"Um {inimigo.nome} surge da névoa!"
+    else:
+        inimigo = Inimigo(**dados_inimigo)
+        # Dano é ataque menos defesa, com mínimo de 1 para a
+        # luta nunca travar.
+        dano = max(1, personagem.ataque - inimigo.defesa)
+        inimigo.receber_dano(dano)
+        mensagem = f"{personagem.nome} causa {dano} de dano em {inimigo.nome}."
+        if inimigo.esta_vivo():
+            dano_inimigo = max(1, inimigo.ataque - personagem.defesa)
+            personagem.receber_dano(dano_inimigo)
+            mensagem += f" {inimigo.nome} revida com {dano_inimigo}."
+        else:
+            # Monstro caiu: moedas entram e o próximo da fila
+            # assume. Se era o chefão, o último da lista, sobe
+            # o nível. Se era o último nível da tabela, fica
+            # nele repetindo, até criarmos os próximos.
+            receita = NIVEIS[personagem.nivel][personagem.monstro]
+            personagem.moedas += receita["moedas"]
+            mensagem = f"{inimigo.nome} caiu! +{receita['moedas']} moedas."
+            personagem.monstro += 1
+            if personagem.monstro >= len(NIVEIS[personagem.nivel]):
+                personagem.monstro = 0
+                if personagem.nivel + 1 < len(NIVEIS):
+                    personagem.nivel += 1
+                    mensagem += " Nível completo!"
+                else:
+                    mensagem += " Nível completo! Repetindo o último nível."
+            session.pop("inimigo", None)
+            session["personagem"] = personagem.para_dicionario()
+            return jsonify({
+                "personagem": personagem.para_dicionario(),
+                "inimigo": None,
+                "mensagem": mensagem,
+            })
+    if not personagem.esta_vivo():
+        # Morreu: volta ao começo do nível, com vida cheia,
+        # mantendo as moedas ganhas. É o farm do idle.
+        mensagem = f"{personagem.nome} caiu! Volta ao começo do nível."
+        personagem.vida = personagem.vida_maxima
+        personagem.monstro = 0
+        session.pop("inimigo", None)
+        session["personagem"] = personagem.para_dicionario()
+        return jsonify({
+            "personagem": personagem.para_dicionario(),
+            "inimigo": None,
+            "mensagem": mensagem,
+        })
     session["inimigo"] = {
         "nome": inimigo.nome,
         "vida": inimigo.vida,
         "ataque": inimigo.ataque,
         "defesa": inimigo.defesa,
     }
-    return redirect("/jogo")
+    session["personagem"] = personagem.para_dicionario()
+    return jsonify({
+        "personagem": personagem.para_dicionario(),
+        "inimigo": session["inimigo"],
+        "mensagem": mensagem,
+    })
 
 
 # Recomeçar do zero: esvazia a mochila da sessão inteira,
