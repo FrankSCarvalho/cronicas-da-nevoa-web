@@ -12,7 +12,7 @@
     {# A lista numerada já mostra a posição de cada jogador. #}
     <ol>
         {% for jogador in por_nivel %}
-        <li>{{ jogador.nome }} — nível {{ jogador.nivel }}</li>
+        <li>{{ jogador.nome }} — nível {{ jogador.nivel }} (recorde {{ jogador.recorde }})</li>
         {% endfor %}
     </ol>
     <h2>Por força permanente</h2>

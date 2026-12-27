@@ -48,7 +48,7 @@ class Personagem:
                  compras_vida_maxima=0,
                  bonus_ataque=0, bonus_defesa=0, bonus_vida=0,
                  bonus_moedas=0, meta_ataque=0, meta_defesa=0,
-                 meta_vida=0, tentativas=1):
+                 meta_vida=0, tentativas=1, recorde_nivel=1):
         # Atributo é uma característica guardada no objeto.
         # O self quer dizer "este personagem aqui": é ele que
         # separa a ficha de um jogador da ficha do outro.
@@ -82,6 +82,9 @@ class Personagem:
         # Tentativas na fase atual: entrar no nível já é a
         # primeira; morrer sobe, passar de nível volta a 1.
         self.tentativas = tentativas
+        # Recorde: o nível mais alto já alcançado. Só sobe,
+        # nunca desce, e sobrevive ao renascer.
+        self.recorde_nivel = recorde_nivel
 
     # Totais: atributo comprado + bônus permanente do
     # reboot. A soma mora num lugar só; se entrar uma fonte
@@ -138,6 +141,7 @@ class Personagem:
             "meta_defesa": self.meta_defesa,
             "meta_vida": self.meta_vida,
             "tentativas": self.tentativas,
+            "recorde_nivel": self.recorde_nivel,
         }
 
     # Caminho inverso: recebe o dicionário que saiu da mochila
@@ -349,6 +353,8 @@ def turno():
                 personagem.monstro = 0
                 personagem.nivel += 1
                 personagem.tentativas = 1
+                personagem.recorde_nivel = max(
+                    personagem.recorde_nivel, personagem.nivel + 1)
                 # Venceu o chefão: entra no nível seguinte com
                 # a vida restaurada, igual a quando morre e
                 # volta ao começo do nível.
@@ -539,6 +545,7 @@ def reboot():
         meta_ataque=personagem.meta_ataque,
         meta_defesa=personagem.meta_defesa,
         meta_vida=personagem.meta_vida,
+        recorde_nivel=personagem.recorde_nivel,
     )
     novo.vida = novo.vida_maxima_total()
     session.pop("inimigo", None)
@@ -559,6 +566,7 @@ def ranking():
         jogadores.append({
             "nome": linha["nome"],
             "nivel": ficha.get("nivel", 0) + 1,
+            "recorde": ficha.get("recorde_nivel", 1),
             "forca": (ficha.get("bonus_ataque", 0)
                       + ficha.get("bonus_defesa", 0)
                       + ficha.get("bonus_vida", 0)
