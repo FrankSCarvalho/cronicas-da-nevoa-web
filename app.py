@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, session, redirect, jsonify
 import os
+import inspect
 import random
 
 app = Flask(__name__)
@@ -119,9 +120,16 @@ class Personagem:
     # O **dados espalha cada chave do dicionário como argumento
     # do __init__: nome vai para nome, vida para vida, e assim
     # por diante.
+    # A ficha pode ser de uma versão antiga do jogo: campo que
+    # não existe mais é ignorado, e campo novo que ela não tem
+    # entra com o valor padrão do __init__. Assim, nenhuma
+    # ficha antiga quebra o jogo.
     @classmethod
     def do_dicionario(cls, dados):
-        return cls(**dados)
+        campos = inspect.signature(cls.__init__).parameters
+        limpos = {nome: valor for nome, valor in dados.items()
+                  if nome in campos}
+        return cls(**limpos)
 
 
 # O inimigo é outra forma, parecida com a do personagem, mas
