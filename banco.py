@@ -60,3 +60,25 @@ def buscar_jogador(nome):
     ).fetchone()
     conexao.close()
     return linha
+
+
+# Busca um jogador pelo id, que é o que a sessão guarda
+# depois do login.
+def buscar_por_id(jogador_id):
+    conexao = conectar()
+    linha = conexao.execute(
+        "SELECT * FROM jogadores WHERE id = ?", (jogador_id,)
+    ).fetchone()
+    conexao.close()
+    return linha
+
+
+# Grava a ficha nova do jogador, como texto JSON.
+def salvar_ficha(jogador_id, ficha_json):
+    conexao = conectar()
+    conexao.execute(
+        "UPDATE jogadores SET ficha = ? WHERE id = ?",
+        (ficha_json, jogador_id),
+    )
+    conexao.commit()
+    conexao.close()

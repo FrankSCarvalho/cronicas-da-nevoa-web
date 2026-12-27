@@ -1,10 +1,33 @@
 from flask import Flask, render_template, request, session, redirect, jsonify
+from werkzeug.security import generate_password_hash, check_password_hash
 import os
 import inspect
 import random
+import json
+import banco
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("CHAVE_SESSAO", "troque-esta-chave")
+
+# O progresso mora no banco, não mais no navegador. A
+# sessão guarda só o id do jogador logado; a ficha é
+# carregada do banco e gravada de volta a cada mudança.
+banco.criar_tabelas()
+
+
+def carregar_personagem():
+    jogador_id = session.get("jogador_id")
+    if not jogador_id:
+        return None
+    jogador = banco.buscar_por_id(jogador_id)
+    if not jogador:
+        return None
+    return Personagem.do_dicionario(json.loads(jogador["ficha"]))
+
+
+def gravar_personagem(personagem):
+    banco.salvar_ficha(session["jogador_id"],
+                       json.dumps(personagem.para_dicionario()))
 
 
 # A classe é a forma: descreve como um personagem é feito.
@@ -205,34 +228,51 @@ def gerar_nivel(nivel):
 # Rota é um endereço do site ligado a uma função: quando o
 # jogador abre o endereço, o Flask chama a função, e o que
 # ela devolve é o que aparece na tela.
-# A rota inicial aceita GET, quando o jogador só abre a
-# página, e POST, quando ele envia o formulário com o nome.
+# A rota inicial é o login: aceita GET, quando o jogador só
+# abre a página, e POST, quando ele envia nome e senha para
+# entrar ou criar conta.
 @app.route("/", methods=["GET", "POST"])
 def inicio():
     if request.method == "POST":
-        # Pega o nome digitado e tira os espaços das pontas.
-        nome = request.form["nome"].strip()
-        # Campo vazio ou só espaços não cria personagem.
-        if nome:
-            personagem = Personagem(nome)
-            # Guarda na mochila da sessão, virando dicionário.
-            session["personagem"] = personagem.para_dicionario()
-            return redirect("/jogo")
-    # Só abriu a página: mostra o formulário pedindo o nome.
+        nome = request.form.get("nome", "").strip()
+        senha = request.form.get("senha", "")
+        acao = request.form.get("acao")
+        if not nome or not senha:
+            return render_template("inicio.html",
+                                   erro="Preencha nome e senha.")
+        if acao == "criar":
+            # Conta nova nasce com ficha zerada. A senha entra
+            # embaralhada pelo hash, nunca em texto puro.
+            ficha = Personagem(nome).para_dicionario()
+            jogador_id = banco.criar_jogador(
+                nome, generate_password_hash(senha), json.dumps(ficha))
+            if jogador_id is None:
+                return render_template("inicio.html",
+                                       erro="Esse nome já existe.")
+        else:
+            jogador = banco.buscar_jogador(nome)
+            # Erro genérico: não dizer se foi o nome ou a
+            # senha entrega menos para quem ataca.
+            if not jogador or not check_password_hash(jogador["senha"], senha):
+                return render_template("inicio.html",
+                                       erro="Nome ou senha errados.")
+            jogador_id = jogador["id"]
+        # A sessão guarda só quem está logado.
+        session.clear()
+        session["jogador_id"] = jogador_id
+        return redirect("/jogo")
+    # Só abriu a página: mostra o formulário de login.
     return render_template("inicio.html")
 
 
-# Página do jogo: tira o dicionário da mochila da sessão e
-# reconstrói o personagem de verdade para mostrar a ficha.
+# Página do jogo: carrega a ficha do banco e reconstrói o
+# personagem de verdade para mostrar.
 @app.route("/jogo")
 def jogo():
-    # O get devolve None se a mochila estiver vazia, em vez
-    # de dar erro.
-    dados = session.get("personagem")
-    # Quem chega sem personagem criado volta para o início.
-    if not dados:
+    personagem = carregar_personagem()
+    # Quem chega sem login volta para o início.
+    if not personagem:
         return redirect("/")
-    personagem = Personagem.do_dicionario(dados)
     # Entrega o personagem ao template, para a página exibir
     # nome, vida, mana e o resto da ficha.
     # Entrega também o inimigo, como dicionário mesmo: para
@@ -252,10 +292,9 @@ def jogo():
 # atualizar a tela sem recarregar.
 @app.route("/turno", methods=["POST"])
 def turno():
-    dados = session.get("personagem")
-    if not dados:
+    personagem = carregar_personagem()
+    if not personagem:
         return jsonify({"erro": "sem personagem"}), 400
-    personagem = Personagem.do_dicionario(dados)
     compra_automatica(personagem)
     dados_inimigo = session.get("inimigo")
     dano_no_inimigo = 0
@@ -316,7 +355,7 @@ def turno():
                 personagem.vida = personagem.vida_maxima_total()
                 mensagem += " Nível completo! Vida restaurada."
             session.pop("inimigo", None)
-            session["personagem"] = personagem.para_dicionario()
+            gravar_personagem(personagem)
             return jsonify({
                 "personagem": personagem.para_dicionario(),
                 "inimigo": None,
@@ -336,7 +375,7 @@ def turno():
         personagem.monstro = 0
         personagem.tentativas += 1
         session.pop("inimigo", None)
-        session["personagem"] = personagem.para_dicionario()
+        gravar_personagem(personagem)
         return jsonify({
             "personagem": personagem.para_dicionario(),
             "inimigo": None,
@@ -359,7 +398,7 @@ def turno():
         "ataque": inimigo.ataque,
         "defesa": inimigo.defesa,
     }
-    session["personagem"] = personagem.para_dicionario()
+    gravar_personagem(personagem)
     return jsonify({
         "personagem": personagem.para_dicionario(),
         "inimigo": session["inimigo"],
@@ -399,7 +438,8 @@ def precos_atuais(personagem):
 # Uma rota só cuida das três compras.
 @app.route("/comprar/<atributo>", methods=["POST"])
 def comprar(atributo):
-    dados = session.get("personagem")
+    personagem = carregar_personagem()
+    dados = personagem.para_dicionario() if personagem else None
     if not dados or atributo not in PRECOS:
         return jsonify({"erro": "compra inválida"}), 400
     personagem = Personagem.do_dicionario(dados)
@@ -407,7 +447,7 @@ def comprar(atributo):
     if personagem.moedas < preco(atributo, getattr(personagem, contador)):
         return jsonify({"erro": "moedas insuficientes"}), 400
     aplicar_compra(personagem, atributo)
-    session["personagem"] = personagem.para_dicionario()
+    gravar_personagem(personagem)
     return jsonify({"personagem": personagem.para_dicionario()})
 
 
@@ -457,14 +497,15 @@ def compra_automatica(personagem):
 # é o servidor, a cada turno.
 @app.route("/meta/<atributo>", methods=["POST"])
 def meta(atributo):
-    dados = session.get("personagem")
+    personagem = carregar_personagem()
+    dados = personagem.para_dicionario() if personagem else None
     if not dados or atributo not in ("ataque", "defesa", "vida"):
         return jsonify({"erro": "meta inválida"}), 400
     personagem = Personagem.do_dicionario(dados)
     valor = request.get_json().get("meta", 0)
     campo = "meta_" + atributo
     setattr(personagem, campo, max(0, int(valor)))
-    session["personagem"] = personagem.para_dicionario()
+    gravar_personagem(personagem)
     return jsonify({"personagem": personagem.para_dicionario()})
 
 
@@ -483,7 +524,8 @@ def pontos_do_reboot(nivel):
 # inclusive equipamentos quando existirem.
 @app.route("/reboot", methods=["POST"])
 def reboot():
-    dados = session.get("personagem")
+    personagem = carregar_personagem()
+    dados = personagem.para_dicionario() if personagem else None
     if not dados:
         return jsonify({"erro": "sem personagem"}), 400
     personagem = Personagem.do_dicionario(dados)
@@ -500,14 +542,14 @@ def reboot():
     )
     novo.vida = novo.vida_maxima_total()
     session.pop("inimigo", None)
-    session["personagem"] = novo.para_dicionario()
+    gravar_personagem(novo)
     return jsonify({"personagem": novo.para_dicionario(),
                     "pontos_ganhos": ganhos})
 
 
-# Recomeçar do zero: esvazia a mochila da sessão inteira,
-# personagem e inimigo somem, e volta para a página que
-# pede o nome. Facilita testar o jogo do começo.
+# Sair da conta: esvazia a sessão e volta para o login.
+# A ficha continua guardada no banco, esperando o próximo
+# login do jogador.
 @app.route("/recomecar", methods=["POST"])
 def recomecar():
     session.clear()
