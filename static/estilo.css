@@ -93,6 +93,25 @@ button:hover {
     box-shadow: 0 0 12px rgba(64, 224, 208, 0.35);
 }
 
+/* Link com cara de botão: o Ranking e o Voltar ao jogo
+   vestem a mesma roupa dos botões, sem sublinhado. */
+a.botao {
+    display: inline-block;
+    background: #16222c;
+    color: #d7e3ea;
+    border: 1px solid #2e7d74;
+    border-radius: 8px;
+    padding: 0.55rem 0.9rem;
+    margin: 0.25rem;
+    font-size: 0.95rem;
+    text-decoration: none;
+}
+
+a.botao:hover {
+    background: #1d3a3a;
+    box-shadow: 0 0 12px rgba(64, 224, 208, 0.35);
+}
+
 input {
     background: #0b0f14;
     color: #d7e3ea;
