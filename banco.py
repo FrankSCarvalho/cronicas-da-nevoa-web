@@ -30,3 +30,33 @@ def criar_tabelas():
     """)
     conexao.commit()
     conexao.close()
+
+
+# Cria um jogador novo e devolve o id dele. Se o nome já
+# existir, o banco recusa pelo UNIQUE e a função devolve
+# None. Os ? levam os valores separados do comando: é a
+# defesa contra injeção de SQL.
+def criar_jogador(nome, senha_criptografada, ficha_json):
+    conexao = conectar()
+    try:
+        cursor = conexao.execute(
+            "INSERT INTO jogadores (nome, senha, ficha) VALUES (?, ?, ?)",
+            (nome, senha_criptografada, ficha_json),
+        )
+        conexao.commit()
+        return cursor.lastrowid
+    except sqlite3.IntegrityError:
+        return None
+    finally:
+        conexao.close()
+
+
+# Busca um jogador pelo nome, para o login. Devolve a linha
+# como dicionário, ou None se não existir.
+def buscar_jogador(nome):
+    conexao = conectar()
+    linha = conexao.execute(
+        "SELECT * FROM jogadores WHERE nome = ?", (nome,)
+    ).fetchone()
+    conexao.close()
+    return linha
