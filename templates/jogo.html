@@ -51,31 +51,24 @@
         <button id="botao-defesa" onclick="comprar('defesa')"><span>+1 Defesa</span><span><span id="preco-defesa">20</span> moedas</span><span>comprado: <span id="compras-defesa">{{ personagem.compras_defesa }}</span>x</span><span>meta: <input type="number" min="0" value="{{ personagem.meta_defesa }}" onclick="event.stopPropagation()" oninput="definirMeta('defesa', this.value)"></span></button>
         <button id="botao-vida" onclick="comprar('vida_maxima')"><span>+10 Vida</span><span><span id="preco-vida">20</span> moedas</span><span>comprado: <span id="compras-vida">{{ personagem.compras_vida_maxima }}</span>x</span><span>meta: <input type="number" min="0" value="{{ personagem.meta_vida }}" onclick="event.stopPropagation()" oninput="definirMeta('vida', this.value)"></span></button>
     </p>
-    {# Reboot: reinicia do zero em troca de pontos
-       permanentes. O botão mostra quanto rende agora. #}
+    {# Renascer: reinicia do zero e os pontos viram +1 em
+       cada atributo, automaticamente. O botão mostra
+       quanto rende agora. #}
     <p>
-        <button onclick="reboot()">Reboot (+<span id="pontos-reboot">0</span> pontos)</button>
+        <button onclick="reboot()">Renascer (+<span id="pontos-reboot">0</span> em cada atributo)</button>
     </p>
     <form method="post" action="/recomecar">
         <button type="submit">Recomeçar do zero</button>
     </form>
     </main>
-    {# Tela do reboot: o jogo para, o jogador distribui os
-       pontos e só depois a jornada recomeça. #}
+    {# Tela do renascer: o jogo para e mostra o resumo do
+       que o renascimento deu. Só depois a jornada recomeça. #}
     <div id="tela-reboot">
         <div class="cartao">
-            <h1>Reboot!</h1>
-            <p>Você ganhou <span id="pontos-ganhos">0</span> pontos.
-               Distribua nos atributos — é para sempre.</p>
-            <p>Pontos restantes: <span id="pontos-restantes">0</span></p>
-            <p id="aviso-reboot"></p>
-            <p class="loja">
-                <button onclick="distribuirNaTela('ataque')"><span>+1 Ataque</span><span>permanente</span></button>
-                <button onclick="distribuirNaTela('defesa')"><span>+1 Defesa</span><span>permanente</span></button>
-                <button onclick="distribuirNaTela('vida')"><span>+10 Vida</span><span>permanente</span></button>
-                <button onclick="distribuirNaTela('moedas')"><span>+10% Moedas</span><span>permanente</span></button>
-            </p>
-            <button id="comecar-jornada" onclick="fecharTelaReboot()">Começar a nova jornada</button>
+            <h1>Renascer!</h1>
+            <p>Você ganhou <span id="pontos-ganhos">0</span> em cada atributo:
+               ataque, defesa, vida e moedas — para sempre.</p>
+            <button onclick="fecharTelaReboot()">Começar a nova jornada</button>
         </div>
     </div>
     <script>
@@ -204,41 +197,20 @@
     async function comprar(atributo) {
         await fetch("/comprar/" + atributo, { method: "POST" });
     }
-    // Reboot: confirma, pede ao servidor, para o relógio e
-    // abre a tela de distribuir os pontos. O jogo só volta
-    // quando a tela fecha.
+    // Renascer: confirma, pede ao servidor, para o relógio
+    // e abre a tela com o resumo. O jogo só volta quando a
+    // tela fecha.
     async function reboot() {
-        if (!confirm("Rebootar? O progresso zera e você ganha os pontos mostrados no botão.")) return;
+        if (!confirm("Renascer? O progresso zera e você ganha o bônus mostrado no botão, em cada atributo.")) return;
         clearInterval(relogio);
         if (turnoEmAndamento) await turnoEmAndamento.catch(() => {});
         const resposta = await fetch("/reboot", { method: "POST" });
         const dados = await resposta.json();
-        document.getElementById("pontos-ganhos").textContent = dados.pontos_ganhos;
-        atualizarTelaReboot(dados.personagem.pontos_reboot);
+        document.getElementById("pontos-ganhos").textContent = "+" + dados.pontos_ganhos;
         document.getElementById("tela-reboot").style.display = "flex";
     }
-    // Distribui um ponto na tela e atualiza o contador.
-    // Sem confirmação aqui: a tela já é o momento da escolha.
-    async function distribuirNaTela(atributo) {
-        const resposta = await fetch("/distribuir/" + atributo, { method: "POST" });
-        const dados = await resposta.json();
-        if (!resposta.ok) {
-            document.getElementById("aviso-reboot").textContent =
-                "Não deu para distribuir: " + dados.erro;
-            return;
-        }
-        document.getElementById("aviso-reboot").textContent = "";
-        atualizarTelaReboot(dados.personagem.pontos_reboot);
-    }
-    // Atualiza a tela do reboot: contador e botão juntos.
-    // O disabled desliga o botão de verdade enquanto
-    // houver ponto para distribuir.
-    function atualizarTelaReboot(pontos) {
-        document.getElementById("pontos-restantes").textContent = pontos;
-        document.getElementById("comecar-jornada").disabled = pontos > 0;
-    }
     // Fecha a tela e religa o relógio: a nova jornada
-    // começa já com os bônus distribuídos.
+    // começa já com os bônus do renascimento.
     function fecharTelaReboot() {
         document.getElementById("tela-reboot").style.display = "none";
         relogio = setInterval(turno, 1000);
