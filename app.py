@@ -51,8 +51,8 @@ class Personagem:
         self.bonus_defesa = bonus_defesa
         self.bonus_vida = bonus_vida
         self.bonus_moedas = bonus_moedas
-        # Metas de compra automática da jornada. Zero é
-        # desligado; zeram no reboot com o progresso.
+        # Metas de compra automática. Zero é desligado;
+        # sobrevivem ao reboot, junto com os bônus.
         self.meta_ataque = meta_ataque
         self.meta_defesa = meta_defesa
         self.meta_vida = meta_vida
@@ -493,6 +493,9 @@ def reboot():
         bonus_defesa=personagem.bonus_defesa,
         bonus_vida=personagem.bonus_vida,
         bonus_moedas=personagem.bonus_moedas,
+        meta_ataque=personagem.meta_ataque,
+        meta_defesa=personagem.meta_defesa,
+        meta_vida=personagem.meta_vida,
     )
     novo.vida = novo.vida_maxima_total()
     session.pop("inimigo", None)
