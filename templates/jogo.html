@@ -108,7 +108,7 @@
             mostrarDano("lutador-inimigo", dados.dano_no_inimigo);
             tremer("sprite-inimigo");
         }
-        if (dados.moedas_ganhas > 0) mostrarMoedas(dados.moedas_ganhas);
+        if (dados.moedas_ganhas > 0) mostrarMoedas(dados);
         if (dados.dano_no_personagem > 0) {
             mostrarDano("lutador-personagem", dados.dano_no_personagem);
             tremer("sprite-personagem");
@@ -176,11 +176,16 @@
     // Moedas ganhas flutuando no meio da arena, douradas,
     // no momento em que o monstro cai. Mesmo mecanismo do
     // dano: nasce, sobe apagando e é removido.
-    function mostrarMoedas(valor) {
+    function mostrarMoedas(dados) {
         const arena = document.getElementById("arena");
         const numero = document.createElement("span");
         numero.className = "moedas-flutuantes";
-        numero.textContent = "+" + valor + " moedas";
+        // A conta só aparece quando há bônus: sem ele, o
+        // total é igual ao padrão e mostrar é ruído.
+        const bonus = dados.personagem.bonus_moedas * 10;
+        numero.textContent = bonus > 0
+            ? "+" + dados.moedas_padrao + " moedas (+" + bonus + "% = " + dados.moedas_ganhas + ")"
+            : "+" + dados.moedas_ganhas + " moedas";
         arena.appendChild(numero);
         setTimeout(() => numero.remove(), 900);
     }

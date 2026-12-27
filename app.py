@@ -250,6 +250,7 @@ def turno():
     dados_inimigo = session.get("inimigo")
     dano_no_inimigo = 0
     moedas_ganhas = 0
+    moedas_padrao = 0
     dano_no_personagem = 0
     if not dados_inimigo:
         # Sem inimigo na mochila: nasce o monstro da vez, o
@@ -290,7 +291,8 @@ def turno():
             # Bônus de moedas do reboot: +10% por ponto, para
             # sempre. Porcentagem acompanha o crescimento do
             # jogo; o int corta a fração.
-            moedas_ganhas = int(receita["moedas"] * (1 + personagem.bonus_moedas * 0.10))
+            moedas_padrao = receita["moedas"]
+            moedas_ganhas = int(moedas_padrao * (1 + personagem.bonus_moedas * 0.10))
             personagem.moedas += moedas_ganhas
             mensagem = f"{inimigo.nome} caiu! +{moedas_ganhas} moedas."
             personagem.monstro += 1
@@ -311,6 +313,7 @@ def turno():
                 "precos": precos_atuais(personagem),
                 "dano_no_inimigo": dano_no_inimigo,
             "moedas_ganhas": moedas_ganhas,
+            "moedas_padrao": moedas_padrao,
                 "dano_no_personagem": dano_no_personagem,
                 "pontos_reboot_agora": pontos_do_reboot(personagem.nivel),
             })
@@ -329,6 +332,7 @@ def turno():
             "precos": precos_atuais(personagem),
             "dano_no_inimigo": dano_no_inimigo,
             "moedas_ganhas": moedas_ganhas,
+            "moedas_padrao": moedas_padrao,
             "dano_no_personagem": dano_no_personagem,
             "pontos_reboot_agora": pontos_do_reboot(personagem.nivel),
         })
@@ -351,6 +355,7 @@ def turno():
         "precos": precos_atuais(personagem),
         "dano_no_inimigo": dano_no_inimigo,
         "moedas_ganhas": moedas_ganhas,
+        "moedas_padrao": moedas_padrao,
         "dano_no_personagem": dano_no_personagem,
         "pontos_reboot_agora": pontos_do_reboot(personagem.nivel),
     })
