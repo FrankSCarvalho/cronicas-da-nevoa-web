@@ -25,7 +25,7 @@ class Personagem:
                  compras_vida_maxima=0,
                  bonus_ataque=0, bonus_defesa=0, bonus_vida=0,
                  bonus_moedas=0, meta_ataque=0, meta_defesa=0,
-                 meta_vida=0):
+                 meta_vida=0, tentativas=1):
         # Atributo é uma característica guardada no objeto.
         # O self quer dizer "este personagem aqui": é ele que
         # separa a ficha de um jogador da ficha do outro.
@@ -56,6 +56,9 @@ class Personagem:
         self.meta_ataque = meta_ataque
         self.meta_defesa = meta_defesa
         self.meta_vida = meta_vida
+        # Tentativas na fase atual: entrar no nível já é a
+        # primeira; morrer sobe, passar de nível volta a 1.
+        self.tentativas = tentativas
 
     # Totais: atributo comprado + bônus permanente do
     # reboot. A soma mora num lugar só; se entrar uma fonte
@@ -111,6 +114,7 @@ class Personagem:
             "meta_ataque": self.meta_ataque,
             "meta_defesa": self.meta_defesa,
             "meta_vida": self.meta_vida,
+            "tentativas": self.tentativas,
         }
 
     # Caminho inverso: recebe o dicionário que saiu da mochila
@@ -305,6 +309,7 @@ def turno():
             if personagem.monstro >= len(gerar_nivel(personagem.nivel)):
                 personagem.monstro = 0
                 personagem.nivel += 1
+                personagem.tentativas = 1
                 # Venceu o chefão: entra no nível seguinte com
                 # a vida restaurada, igual a quando morre e
                 # volta ao começo do nível.
@@ -329,6 +334,7 @@ def turno():
         mensagem = f"{personagem.nome} caiu! Volta ao começo do nível."
         personagem.vida = personagem.vida_maxima_total()
         personagem.monstro = 0
+        personagem.tentativas += 1
         session.pop("inimigo", None)
         session["personagem"] = personagem.para_dicionario()
         return jsonify({

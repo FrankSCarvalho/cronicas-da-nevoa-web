@@ -11,7 +11,8 @@
     {# Por dentro a contagem de nível e monstro começa em
        zero; na tela soma 1, para o jogador ver Nível 1. #}
     <p>Nível <span id="nivel">{{ personagem.nivel + 1 }}</span> —
-       monstro <span id="monstro">{{ personagem.monstro + 1 }}</span> de 11</p>
+       monstro <span id="monstro">{{ personagem.monstro + 1 }}</span> de 11 —
+       tentativa <span id="tentativas">{{ personagem.tentativas }}</span></p>
     {# Barra de vida: a largura do preenchimento é a
        porcentagem de vida, ajustada pelo relógio. #}
     <div class="barra"><div id="barra-vida" class="preenchimento"></div></div>
@@ -87,6 +88,7 @@
         document.getElementById("moedas").textContent = dados.personagem.moedas;
         document.getElementById("nivel").textContent = dados.personagem.nivel + 1;
         document.getElementById("monstro").textContent = dados.personagem.monstro + 1;
+        document.getElementById("tentativas").textContent = dados.personagem.tentativas;
         // Histórico: a mensagem nova entra no topo e o que
         // passar de cinco sai, para a lista não crescer
         // para sempre a cada segundo.
