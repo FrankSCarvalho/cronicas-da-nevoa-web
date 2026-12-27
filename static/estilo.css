@@ -249,6 +249,12 @@ input {
     color: #ffd700;
     font-weight: bold;
     font-size: 1.5rem;
+    /* Etiqueta escura atrás do texto: o amarelo lê sobre
+       o fundo branco do sprite e sobre a arena escura. */
+    background: rgba(5, 8, 11, 0.75);
+    padding: 0.15em 0.5em;
+    border-radius: 8px;
+    white-space: nowrap;
     text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
     /* 2 segundos: é uma frase com a conta para ler,
        não um número só como o dano. */
