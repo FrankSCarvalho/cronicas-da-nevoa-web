@@ -130,7 +130,10 @@
         // sempre metade da barra, seja vida 100 ou 10.000.
         // A cor conta a história: verde, amarelo, vermelho.
         const barra = document.getElementById("barra-vida");
-        const porcentagem = 100 * dados.personagem.vida / dados.personagem.vida_maxima;
+        // A porcentagem divide pelo total, com o bônus de
+        // reboot: sem ele, a barra passava de 100%.
+        const vidaMaximaTotal = dados.personagem.vida_maxima + dados.personagem.bonus_vida * 10;
+        const porcentagem = 100 * dados.personagem.vida / vidaMaximaTotal;
         barra.style.width = porcentagem + "%";
         barra.style.background = porcentagem > 50 ? "#3fae6a" : porcentagem > 25 ? "#d9a441" : "#c0392b";
         const inimigo = document.getElementById("inimigo");
