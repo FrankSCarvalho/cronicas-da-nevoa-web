@@ -246,6 +246,7 @@ def turno():
     if not dados:
         return jsonify({"erro": "sem personagem"}), 400
     personagem = Personagem.do_dicionario(dados)
+    compra_automatica(personagem)
     dados_inimigo = session.get("inimigo")
     dano_no_inimigo = 0
     dano_no_personagem = 0
@@ -381,14 +382,20 @@ def comprar(atributo):
     if not dados or atributo not in PRECOS:
         return jsonify({"erro": "compra inválida"}), 400
     personagem = Personagem.do_dicionario(dados)
-    # O contador muda conforme o botão: compras_ataque,
-    # compras_defesa ou compras_vida_maxima. O getattr lê o
-    # atributo pelo nome guardado na variável.
     contador = "compras_" + atributo
-    preco_atual = preco(atributo, getattr(personagem, contador))
-    if personagem.moedas < preco_atual:
+    if personagem.moedas < preco(atributo, getattr(personagem, contador)):
         return jsonify({"erro": "moedas insuficientes"}), 400
-    personagem.moedas -= preco_atual
+    aplicar_compra(personagem, atributo)
+    session["personagem"] = personagem.para_dicionario()
+    return jsonify({"personagem": personagem.para_dicionario()})
+
+
+# A compra em si, num lugar só: a rota da loja e a compra
+# automática usam a mesma. Cobra o preço, sobe o contador
+# e o atributo.
+def aplicar_compra(personagem, atributo):
+    contador = "compras_" + atributo
+    personagem.moedas -= preco(atributo, getattr(personagem, contador))
     # O setattr grava o valor novo no atributo de nome
     # variável: é o par do getattr.
     setattr(personagem, contador, getattr(personagem, contador) + 1)
@@ -401,8 +408,27 @@ def comprar(atributo):
         # valer na hora, no meio da luta.
         personagem.vida_maxima += 10
         personagem.vida += 10
-    session["personagem"] = personagem.para_dicionario()
-    return jsonify({"personagem": personagem.para_dicionario()})
+
+
+# Compra automática: enquanto houver atributo abaixo da
+# meta com preço cabendo nas moedas, compra o mais barato
+# e recalcula. Roda no começo de cada turno.
+def compra_automatica(personagem):
+    while True:
+        candidatos = []
+        for atributo, meta, compras in (
+            ("ataque", personagem.meta_ataque, personagem.compras_ataque),
+            ("defesa", personagem.meta_defesa, personagem.compras_defesa),
+            ("vida_maxima", personagem.meta_vida, personagem.compras_vida_maxima),
+        ):
+            if compras < meta:
+                preco_atual = preco(atributo, compras)
+                if personagem.moedas >= preco_atual:
+                    candidatos.append((preco_atual, atributo))
+        if not candidatos:
+            return
+        _, atributo = min(candidatos)
+        aplicar_compra(personagem, atributo)
 
 
 # Meta de compra automática por atributo. O número vem
