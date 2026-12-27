@@ -22,7 +22,8 @@ class Personagem:
                  ouro=0, xp=0, vida_maxima=100, moedas=0, nivel=0,
                  monstro=0, compras_ataque=0, compras_defesa=0,
                  compras_vida_maxima=0, pontos_reboot=0,
-                 bonus_ataque=0, bonus_defesa=0, bonus_vida=0):
+                 bonus_ataque=0, bonus_defesa=0, bonus_vida=0,
+                 bonus_moedas=0):
         # Atributo é uma característica guardada no objeto.
         # O self quer dizer "este personagem aqui": é ele que
         # separa a ficha de um jogador da ficha do outro.
@@ -48,6 +49,7 @@ class Personagem:
         self.bonus_ataque = bonus_ataque
         self.bonus_defesa = bonus_defesa
         self.bonus_vida = bonus_vida
+        self.bonus_moedas = bonus_moedas
 
     # Totais: atributo comprado + bônus permanente do
     # reboot. A soma mora num lugar só; se entrar uma fonte
@@ -100,6 +102,7 @@ class Personagem:
             "bonus_ataque": self.bonus_ataque,
             "bonus_defesa": self.bonus_defesa,
             "bonus_vida": self.bonus_vida,
+            "bonus_moedas": self.bonus_moedas,
         }
 
     # Caminho inverso: recebe o dicionário que saiu da mochila
@@ -273,8 +276,12 @@ def turno():
             # o nível. Sempre existe próximo nível, porque a
             # fórmula gera qualquer um.
             receita = gerar_nivel(personagem.nivel)[personagem.monstro]
-            personagem.moedas += receita["moedas"]
-            mensagem = f"{inimigo.nome} caiu! +{receita['moedas']} moedas."
+            # Bônus de moedas do reboot: +10% por ponto, para
+            # sempre. Porcentagem acompanha o crescimento do
+            # jogo; o int corta a fração.
+            moedas_ganhas = int(receita["moedas"] * (1 + personagem.bonus_moedas * 0.10))
+            personagem.moedas += moedas_ganhas
+            mensagem = f"{inimigo.nome} caiu! +{moedas_ganhas} moedas."
             personagem.monstro += 1
             if personagem.monstro >= len(gerar_nivel(personagem.nivel)):
                 personagem.monstro = 0
@@ -395,7 +402,7 @@ def comprar(atributo):
 @app.route("/distribuir/<atributo>", methods=["POST"])
 def distribuir(atributo):
     dados = session.get("personagem")
-    if not dados or atributo not in ("ataque", "defesa", "vida"):
+    if not dados or atributo not in ("ataque", "defesa", "vida", "moedas"):
         return jsonify({"erro": "distribuição inválida"}), 400
     personagem = Personagem.do_dicionario(dados)
     if personagem.pontos_reboot < 1:
@@ -434,6 +441,7 @@ def reboot():
         bonus_ataque=personagem.bonus_ataque,
         bonus_defesa=personagem.bonus_defesa,
         bonus_vida=personagem.bonus_vida,
+        bonus_moedas=personagem.bonus_moedas,
     )
     novo.vida = novo.vida_maxima_total()
     session.pop("inimigo", None)

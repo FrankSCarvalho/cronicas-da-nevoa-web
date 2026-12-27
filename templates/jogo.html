@@ -27,7 +27,8 @@
             (<span id="bonus-ataque">+{{ personagem.bonus_ataque }}</span>)</li>
         <li>Defesa: <span id="defesa">{{ personagem.defesa_total() }}</span>
             (<span id="bonus-defesa">+{{ personagem.bonus_defesa }}</span>)</li>
-        <li>Moedas: <span id="moedas">{{ personagem.moedas }}</span></li>
+        <li>Moedas: <span id="moedas">{{ personagem.moedas }}</span>
+            (<span id="bonus-moedas">+{{ personagem.bonus_moedas * 10 }}%</span>)</li>
     </ul>
     {# Arena: personagem de um lado, monstro do outro.
        O espaço do monstro fica reservado mesmo quando ele
@@ -72,6 +73,7 @@
                 <button onclick="distribuirNaTela('ataque')"><span>+1 Ataque</span><span>permanente</span></button>
                 <button onclick="distribuirNaTela('defesa')"><span>+1 Defesa</span><span>permanente</span></button>
                 <button onclick="distribuirNaTela('vida')"><span>+10 Vida</span><span>permanente</span></button>
+                <button onclick="distribuirNaTela('moedas')"><span>+10% Moedas</span><span>permanente</span></button>
             </p>
             <button id="comecar-jornada" onclick="fecharTelaReboot()">Começar a nova jornada</button>
         </div>
@@ -117,6 +119,7 @@
         document.getElementById("bonus-ataque").textContent = "+" + dados.personagem.bonus_ataque;
         document.getElementById("bonus-defesa").textContent = "+" + dados.personagem.bonus_defesa;
         document.getElementById("bonus-vida").textContent = "+" + dados.personagem.bonus_vida * 10;
+        document.getElementById("bonus-moedas").textContent = "+" + dados.personagem.bonus_moedas * 10 + "%";
         // Botão acende quando as moedas cobrem o preço.
         // O toggle liga a classe se a condição for
         // verdadeira e desliga se for falsa.
