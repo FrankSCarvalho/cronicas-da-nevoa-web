@@ -249,6 +249,7 @@ def turno():
     compra_automatica(personagem)
     dados_inimigo = session.get("inimigo")
     dano_no_inimigo = 0
+    moedas_ganhas = 0
     dano_no_personagem = 0
     if not dados_inimigo:
         # Sem inimigo na mochila: nasce o monstro da vez, o
@@ -309,6 +310,7 @@ def turno():
                 "mensagem": mensagem,
                 "precos": precos_atuais(personagem),
                 "dano_no_inimigo": dano_no_inimigo,
+            "moedas_ganhas": moedas_ganhas,
                 "dano_no_personagem": dano_no_personagem,
                 "pontos_reboot_agora": pontos_do_reboot(personagem.nivel),
             })
@@ -326,6 +328,7 @@ def turno():
             "mensagem": mensagem,
             "precos": precos_atuais(personagem),
             "dano_no_inimigo": dano_no_inimigo,
+            "moedas_ganhas": moedas_ganhas,
             "dano_no_personagem": dano_no_personagem,
             "pontos_reboot_agora": pontos_do_reboot(personagem.nivel),
         })
@@ -347,6 +350,7 @@ def turno():
         "mensagem": mensagem,
         "precos": precos_atuais(personagem),
         "dano_no_inimigo": dano_no_inimigo,
+        "moedas_ganhas": moedas_ganhas,
         "dano_no_personagem": dano_no_personagem,
         "pontos_reboot_agora": pontos_do_reboot(personagem.nivel),
     })

@@ -33,7 +33,7 @@
     {# Arena: personagem de um lado, monstro do outro.
        O espaço do monstro fica reservado mesmo quando ele
        morre, para os botões não dançarem. #}
-    <div class="arena">
+    <div class="arena" id="arena">
         <div class="lutador" id="lutador-personagem">
             <img class="sprite" id="sprite-personagem" src="{{ url_for('static', filename='imagens/personagem.webp') }}" alt="Personagem">
         </div>
@@ -108,6 +108,7 @@
             mostrarDano("lutador-inimigo", dados.dano_no_inimigo);
             tremer("sprite-inimigo");
         }
+        if (dados.moedas_ganhas > 0) mostrarMoedas(dados.moedas_ganhas);
         if (dados.dano_no_personagem > 0) {
             mostrarDano("lutador-personagem", dados.dano_no_personagem);
             tremer("sprite-personagem");
@@ -170,6 +171,17 @@
         numero.className = "dano-flutuante";
         numero.textContent = "-" + valor;
         lutador.appendChild(numero);
+        setTimeout(() => numero.remove(), 900);
+    }
+    // Moedas ganhas flutuando no meio da arena, douradas,
+    // no momento em que o monstro cai. Mesmo mecanismo do
+    // dano: nasce, sobe apagando e é removido.
+    function mostrarMoedas(valor) {
+        const arena = document.getElementById("arena");
+        const numero = document.createElement("span");
+        numero.className = "moedas-flutuantes";
+        numero.textContent = "+" + valor + " moedas";
+        arena.appendChild(numero);
         setTimeout(() => numero.remove(), 900);
     }
     // Faz o sprite tremer e piscar em vermelho. Tirar e
