@@ -47,9 +47,9 @@
     {# Loja de atributos: o botão só pede a compra; quem
        confere as moedas e cobra é a rota no servidor. #}
     <p class="loja">
-        <button id="botao-ataque" onclick="comprar('ataque')"><span>+1 Ataque</span><span><span id="preco-ataque">20</span> moedas</span></button>
-        <button id="botao-defesa" onclick="comprar('defesa')"><span>+1 Defesa</span><span><span id="preco-defesa">20</span> moedas</span></button>
-        <button id="botao-vida" onclick="comprar('vida_maxima')"><span>+10 Vida</span><span><span id="preco-vida">20</span> moedas</span></button>
+        <button id="botao-ataque" onclick="comprar('ataque')"><span>+1 Ataque</span><span><span id="preco-ataque">20</span> moedas</span><span>comprado: <span id="compras-ataque">{{ personagem.compras_ataque }}</span>x</span></button>
+        <button id="botao-defesa" onclick="comprar('defesa')"><span>+1 Defesa</span><span><span id="preco-defesa">20</span> moedas</span><span>comprado: <span id="compras-defesa">{{ personagem.compras_defesa }}</span>x</span></button>
+        <button id="botao-vida" onclick="comprar('vida_maxima')"><span>+10 Vida</span><span><span id="preco-vida">20</span> moedas</span><span>comprado: <span id="compras-vida">{{ personagem.compras_vida_maxima }}</span>x</span></button>
     </p>
     {# Reboot: reinicia do zero em troca de pontos
        permanentes. O botão mostra quanto rende agora. #}
@@ -115,6 +115,9 @@
         document.getElementById("preco-ataque").textContent = dados.precos.ataque;
         document.getElementById("preco-defesa").textContent = dados.precos.defesa;
         document.getElementById("preco-vida").textContent = dados.precos.vida_maxima;
+        document.getElementById("compras-ataque").textContent = dados.personagem.compras_ataque;
+        document.getElementById("compras-defesa").textContent = dados.personagem.compras_defesa;
+        document.getElementById("compras-vida").textContent = dados.personagem.compras_vida_maxima;
         document.getElementById("pontos-reboot").textContent = dados.pontos_reboot_agora;
         document.getElementById("bonus-ataque").textContent = "+" + dados.personagem.bonus_ataque;
         document.getElementById("bonus-defesa").textContent = "+" + dados.personagem.bonus_defesa;
