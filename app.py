@@ -21,7 +21,7 @@ class Personagem:
     def __init__(self, nome, vida=100, mana=50, ataque=10, defesa=5,
                  ouro=0, xp=0, vida_maxima=100, moedas=0, nivel=0,
                  monstro=0, compras_ataque=0, compras_defesa=0,
-                 compras_vida_maxima=0, pontos_reboot=0,
+                 compras_vida_maxima=0,
                  bonus_ataque=0, bonus_defesa=0, bonus_vida=0,
                  bonus_moedas=0, meta_ataque=0, meta_defesa=0,
                  meta_vida=0):
@@ -46,7 +46,6 @@ class Personagem:
         self.compras_vida_maxima = compras_vida_maxima
         # Reboot: pontos para distribuir e bônus permanentes.
         # Sobrevivem ao reboot; o resto da ficha zera.
-        self.pontos_reboot = pontos_reboot
         self.bonus_ataque = bonus_ataque
         self.bonus_defesa = bonus_defesa
         self.bonus_vida = bonus_vida
@@ -104,7 +103,6 @@ class Personagem:
             "compras_ataque": self.compras_ataque,
             "compras_defesa": self.compras_defesa,
             "compras_vida_maxima": self.compras_vida_maxima,
-            "pontos_reboot": self.pontos_reboot,
             "bonus_ataque": self.bonus_ataque,
             "bonus_defesa": self.bonus_defesa,
             "bonus_vida": self.bonus_vida,
@@ -456,26 +454,6 @@ def meta(atributo):
     return jsonify({"personagem": personagem.para_dicionario()})
 
 
-# Distribuir ponto de reboot em bônus permanente. Para
-# sempre, sem redistribuir: o ponto gasto fica onde foi
-# gasto, e o bônus sobrevive a qualquer reboot.
-@app.route("/distribuir/<atributo>", methods=["POST"])
-def distribuir(atributo):
-    dados = session.get("personagem")
-    if not dados or atributo not in ("ataque", "defesa", "vida", "moedas"):
-        return jsonify({"erro": "distribuição inválida"}), 400
-    personagem = Personagem.do_dicionario(dados)
-    if personagem.pontos_reboot < 1:
-        return jsonify({"erro": "sem pontos"}), 400
-    personagem.pontos_reboot -= 1
-    bonus = "bonus_" + atributo
-    setattr(personagem, bonus, getattr(personagem, bonus) + 1)
-    if atributo == "vida":
-        personagem.vida += 10
-    session["personagem"] = personagem.para_dicionario()
-    return jsonify({"personagem": personagem.para_dicionario()})
-
-
 # Pontos do reboot pelos níveis completados na jornada:
 # soma de 1 até o nível. Completou 1 nível, 1 ponto;
 # chegou ao nível 3 da tela, 3 pontos; nível 5, 10 pontos.
@@ -484,10 +462,11 @@ def pontos_do_reboot(nivel):
     return nivel * (nivel + 1) // 2
 
 
-# Reboot: reinicia do zero em troca de pontos permanentes.
-# Nasce um personagem novo carregando só nome, pontos e
-# bônus do antigo: o que não foi copiado, zerou, inclusive
-# equipamentos quando existirem.
+# Renascer: reinicia do zero e os pontos da fórmula viram
+# +1 em cada atributo, distribuídos automaticamente pelo
+# jogo. Nasce um personagem novo carregando só nome, bônus
+# e metas do antigo: o que não foi copiado, zerou,
+# inclusive equipamentos quando existirem.
 @app.route("/reboot", methods=["POST"])
 def reboot():
     dados = session.get("personagem")
@@ -497,11 +476,10 @@ def reboot():
     ganhos = pontos_do_reboot(personagem.nivel)
     novo = Personagem(
         personagem.nome,
-        pontos_reboot=personagem.pontos_reboot + ganhos,
-        bonus_ataque=personagem.bonus_ataque,
-        bonus_defesa=personagem.bonus_defesa,
-        bonus_vida=personagem.bonus_vida,
-        bonus_moedas=personagem.bonus_moedas,
+        bonus_ataque=personagem.bonus_ataque + ganhos,
+        bonus_defesa=personagem.bonus_defesa + ganhos,
+        bonus_vida=personagem.bonus_vida + ganhos,
+        bonus_moedas=personagem.bonus_moedas + ganhos,
         meta_ataque=personagem.meta_ataque,
         meta_defesa=personagem.meta_defesa,
         meta_vida=personagem.meta_vida,
