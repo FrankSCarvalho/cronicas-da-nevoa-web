@@ -19,14 +19,16 @@
        JavaScript sabe onde escrever o valor novo a cada
        turno, sem recarregar a página. #}
     <ul>
-        <li>Vida: <span id="vida">{{ personagem.vida }}</span>/<span id="vida-maxima">{{ personagem.vida_maxima }}</span></li>
-        <li>Ataque: <span id="ataque">{{ personagem.ataque }}</span></li>
-        <li>Defesa: <span id="defesa">{{ personagem.defesa }}</span></li>
+        {# Número principal é o total, o que vale na luta;
+           o parêntese mostra quanto é bônus permanente. #}
+        <li>Vida: <span id="vida">{{ personagem.vida }}</span>/<span id="vida-maxima">{{ personagem.vida_maxima_total() }}</span>
+            (<span id="bonus-vida">+{{ personagem.bonus_vida * 10 }}</span>)</li>
+        <li>Ataque: <span id="ataque">{{ personagem.ataque_total() }}</span>
+            (<span id="bonus-ataque">+{{ personagem.bonus_ataque }}</span>)</li>
+        <li>Defesa: <span id="defesa">{{ personagem.defesa_total() }}</span>
+            (<span id="bonus-defesa">+{{ personagem.bonus_defesa }}</span>)</li>
         <li>Moedas: <span id="moedas">{{ personagem.moedas }}</span></li>
-        <li>Pontos de reboot: <span id="pontos">{{ personagem.pontos_reboot }}</span>
-            (bônus +<span id="bonus-ataque">{{ personagem.bonus_ataque }}</span> ataque,
-            +<span id="bonus-defesa">{{ personagem.bonus_defesa }}</span> defesa,
-            +<span id="bonus-vida">{{ personagem.bonus_vida }}</span> vida)</li>
+        <li>Pontos de reboot: <span id="pontos">{{ personagem.pontos_reboot }}</span></li>
     </ul>
     {# Arena: personagem de um lado, monstro do outro.
        O espaço do monstro fica reservado mesmo quando ele
@@ -89,9 +91,9 @@
         const resposta = await fetch("/turno", { method: "POST" });
         const dados = await resposta.json();
         document.getElementById("vida").textContent = dados.personagem.vida;
-        document.getElementById("vida-maxima").textContent = dados.personagem.vida_maxima;
-        document.getElementById("ataque").textContent = dados.personagem.ataque;
-        document.getElementById("defesa").textContent = dados.personagem.defesa;
+        document.getElementById("vida-maxima").textContent = dados.personagem.vida_maxima + dados.personagem.bonus_vida * 10;
+        document.getElementById("ataque").textContent = dados.personagem.ataque + dados.personagem.bonus_ataque;
+        document.getElementById("defesa").textContent = dados.personagem.defesa + dados.personagem.bonus_defesa;
         document.getElementById("moedas").textContent = dados.personagem.moedas;
         document.getElementById("nivel").textContent = dados.personagem.nivel + 1;
         document.getElementById("monstro").textContent = dados.personagem.monstro + 1;
@@ -118,9 +120,9 @@
         document.getElementById("preco-vida").textContent = dados.precos.vida_maxima;
         document.getElementById("pontos-reboot").textContent = dados.pontos_reboot_agora;
         document.getElementById("pontos").textContent = dados.personagem.pontos_reboot;
-        document.getElementById("bonus-ataque").textContent = dados.personagem.bonus_ataque;
-        document.getElementById("bonus-defesa").textContent = dados.personagem.bonus_defesa;
-        document.getElementById("bonus-vida").textContent = dados.personagem.bonus_vida;
+        document.getElementById("bonus-ataque").textContent = "+" + dados.personagem.bonus_ataque;
+        document.getElementById("bonus-defesa").textContent = "+" + dados.personagem.bonus_defesa;
+        document.getElementById("bonus-vida").textContent = "+" + dados.personagem.bonus_vida * 10;
         const temPonto = dados.personagem.pontos_reboot >= 1;
         document.getElementById("distribuir-ataque").classList.toggle("comprável", temPonto);
         document.getElementById("distribuir-defesa").classList.toggle("comprável", temPonto);
