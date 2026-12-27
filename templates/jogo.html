@@ -28,7 +28,6 @@
         <li>Defesa: <span id="defesa">{{ personagem.defesa_total() }}</span>
             (<span id="bonus-defesa">+{{ personagem.bonus_defesa }}</span>)</li>
         <li>Moedas: <span id="moedas">{{ personagem.moedas }}</span></li>
-        <li>Pontos de reboot: <span id="pontos">{{ personagem.pontos_reboot }}</span></li>
     </ul>
     {# Arena: personagem de um lado, monstro do outro.
        O espaço do monstro fica reservado mesmo quando ele
@@ -50,13 +49,6 @@
         <button id="botao-ataque" onclick="comprar('ataque')"><span>+1 Ataque</span><span><span id="preco-ataque">20</span> moedas</span></button>
         <button id="botao-defesa" onclick="comprar('defesa')"><span>+1 Defesa</span><span><span id="preco-defesa">20</span> moedas</span></button>
         <button id="botao-vida" onclick="comprar('vida_maxima')"><span>+10 Vida</span><span><span id="preco-vida">20</span> moedas</span></button>
-    </p>
-    {# Distribuir pontos de reboot em bônus permanente.
-       Acende quando há ponto para gastar, igual à loja. #}
-    <p class="loja">
-        <button id="distribuir-ataque" onclick="distribuir('ataque')"><span>+1 Ataque</span><span>permanente</span></button>
-        <button id="distribuir-defesa" onclick="distribuir('defesa')"><span>+1 Defesa</span><span>permanente</span></button>
-        <button id="distribuir-vida" onclick="distribuir('vida')"><span>+10 Vida</span><span>permanente</span></button>
     </p>
     {# Reboot: reinicia do zero em troca de pontos
        permanentes. O botão mostra quanto rende agora. #}
@@ -81,7 +73,7 @@
                 <button onclick="distribuirNaTela('defesa')"><span>+1 Defesa</span><span>permanente</span></button>
                 <button onclick="distribuirNaTela('vida')"><span>+10 Vida</span><span>permanente</span></button>
             </p>
-            <button onclick="fecharTelaReboot()">Começar a nova jornada</button>
+            <button id="comecar-jornada" onclick="fecharTelaReboot()">Começar a nova jornada</button>
         </div>
     </div>
     <script>
@@ -122,14 +114,9 @@
         document.getElementById("preco-defesa").textContent = dados.precos.defesa;
         document.getElementById("preco-vida").textContent = dados.precos.vida_maxima;
         document.getElementById("pontos-reboot").textContent = dados.pontos_reboot_agora;
-        document.getElementById("pontos").textContent = dados.personagem.pontos_reboot;
         document.getElementById("bonus-ataque").textContent = "+" + dados.personagem.bonus_ataque;
         document.getElementById("bonus-defesa").textContent = "+" + dados.personagem.bonus_defesa;
         document.getElementById("bonus-vida").textContent = "+" + dados.personagem.bonus_vida * 10;
-        const temPonto = dados.personagem.pontos_reboot >= 1;
-        document.getElementById("distribuir-ataque").classList.toggle("comprável", temPonto);
-        document.getElementById("distribuir-defesa").classList.toggle("comprável", temPonto);
-        document.getElementById("distribuir-vida").classList.toggle("comprável", temPonto);
         // Botão acende quando as moedas cobrem o preço.
         // O toggle liga a classe se a condição for
         // verdadeira e desliga se for falsa.
@@ -201,7 +188,7 @@
         const resposta = await fetch("/reboot", { method: "POST" });
         const dados = await resposta.json();
         document.getElementById("pontos-ganhos").textContent = dados.pontos_ganhos;
-        document.getElementById("pontos-restantes").textContent = dados.personagem.pontos_reboot;
+        atualizarTelaReboot(dados.personagem.pontos_reboot);
         document.getElementById("tela-reboot").style.display = "flex";
     }
     // Distribui um ponto na tela e atualiza o contador.
@@ -215,19 +202,20 @@
             return;
         }
         document.getElementById("aviso-reboot").textContent = "";
-        document.getElementById("pontos-restantes").textContent = dados.personagem.pontos_reboot;
+        atualizarTelaReboot(dados.personagem.pontos_reboot);
+    }
+    // Atualiza a tela do reboot: contador e botão juntos.
+    // O disabled desliga o botão de verdade enquanto
+    // houver ponto para distribuir.
+    function atualizarTelaReboot(pontos) {
+        document.getElementById("pontos-restantes").textContent = pontos;
+        document.getElementById("comecar-jornada").disabled = pontos > 0;
     }
     // Fecha a tela e religa o relógio: a nova jornada
     // começa já com os bônus distribuídos.
     function fecharTelaReboot() {
         document.getElementById("tela-reboot").style.display = "none";
         relogio = setInterval(turno, 1000);
-    }
-    // Distribui um ponto de reboot. Para sempre, sem
-    // redistribuir, então confirma antes.
-    async function distribuir(atributo) {
-        if (!confirm("Distribuir 1 ponto em " + atributo + " para sempre?")) return;
-        await fetch("/distribuir/" + atributo, { method: "POST" });
     }
     let relogio = setInterval(turno, 1000);
     </script>
