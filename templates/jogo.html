@@ -75,6 +75,7 @@
             <p>Você ganhou <span id="pontos-ganhos">0</span> pontos.
                Distribua nos atributos — é para sempre.</p>
             <p>Pontos restantes: <span id="pontos-restantes">0</span></p>
+            <p id="aviso-reboot"></p>
             <p class="loja">
                 <button onclick="distribuirNaTela('ataque')"><span>+1 Ataque</span><span>permanente</span></button>
                 <button onclick="distribuirNaTela('defesa')"><span>+1 Defesa</span><span>permanente</span></button>
@@ -87,8 +88,10 @@
     // O relógio do idle: a cada segundo, chama a rota /turno
     // sem recarregar a página e escreve os números novos nas
     // etiquetas id da ficha.
+    let turnoEmAndamento = null;
     async function turno() {
-        const resposta = await fetch("/turno", { method: "POST" });
+        turnoEmAndamento = fetch("/turno", { method: "POST" });
+        const resposta = await turnoEmAndamento;
         const dados = await resposta.json();
         document.getElementById("vida").textContent = dados.personagem.vida;
         document.getElementById("vida-maxima").textContent = dados.personagem.vida_maxima + dados.personagem.bonus_vida * 10;
@@ -193,9 +196,10 @@
     // quando a tela fecha.
     async function reboot() {
         if (!confirm("Rebootar? O progresso zera e você ganha os pontos mostrados no botão.")) return;
+        clearInterval(relogio);
+        if (turnoEmAndamento) await turnoEmAndamento.catch(() => {});
         const resposta = await fetch("/reboot", { method: "POST" });
         const dados = await resposta.json();
-        clearInterval(relogio);
         document.getElementById("pontos-ganhos").textContent = dados.pontos_ganhos;
         document.getElementById("pontos-restantes").textContent = dados.personagem.pontos_reboot;
         document.getElementById("tela-reboot").style.display = "flex";
@@ -204,8 +208,13 @@
     // Sem confirmação aqui: a tela já é o momento da escolha.
     async function distribuirNaTela(atributo) {
         const resposta = await fetch("/distribuir/" + atributo, { method: "POST" });
-        if (!resposta.ok) return;
         const dados = await resposta.json();
+        if (!resposta.ok) {
+            document.getElementById("aviso-reboot").textContent =
+                "Não deu para distribuir: " + dados.erro;
+            return;
+        }
+        document.getElementById("aviso-reboot").textContent = "";
         document.getElementById("pontos-restantes").textContent = dados.personagem.pontos_reboot;
     }
     // Fecha a tela e religa o relógio: a nova jornada
