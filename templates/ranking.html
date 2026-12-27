@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <title>Ranking — Crônicas da Névoa</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+    <main class="cartao">
+    <h1>Ranking</h1>
+    <h2>Por nível alcançado</h2>
+    {# A lista numerada já mostra a posição de cada jogador. #}
+    <ol>
+        {% for jogador in por_nivel %}
+        <li>{{ jogador.nome }} — nível {{ jogador.nivel }}</li>
+        {% endfor %}
+    </ol>
+    <h2>Por força permanente</h2>
+    <ol>
+        {% for jogador in por_forca %}
+        <li>{{ jogador.nome }} — força {{ jogador.forca }}</li>
+        {% endfor %}
+    </ol>
+    <p><a href="/jogo">Voltar ao jogo</a></p>
+    </main>
+</body>
+</html>

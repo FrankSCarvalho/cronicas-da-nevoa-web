@@ -82,3 +82,15 @@ def salvar_ficha(jogador_id, ficha_json):
     )
     conexao.commit()
     conexao.close()
+
+
+# Lista todos os jogadores, para o ranking. A ordenação é
+# feita no Python, porque nível e bônus moram dentro do
+# JSON da ficha, não em colunas próprias.
+def listar_jogadores():
+    conexao = conectar()
+    linhas = conexao.execute(
+        "SELECT nome, ficha FROM jogadores"
+    ).fetchall()
+    conexao.close()
+    return linhas

@@ -547,6 +547,29 @@ def reboot():
                     "pontos_ganhos": ganhos})
 
 
+# Ranking entre jogadores, em duas listas: por nível
+# alcançado na jornada atual e por força permanente, que é
+# a soma dos quatro bônus de renascimento. A ficha é JSON,
+# então a ordenação acontece aqui, com sorted.
+@app.route("/ranking")
+def ranking():
+    jogadores = []
+    for linha in banco.listar_jogadores():
+        ficha = json.loads(linha["ficha"])
+        jogadores.append({
+            "nome": linha["nome"],
+            "nivel": ficha.get("nivel", 0) + 1,
+            "forca": (ficha.get("bonus_ataque", 0)
+                      + ficha.get("bonus_defesa", 0)
+                      + ficha.get("bonus_vida", 0)
+                      + ficha.get("bonus_moedas", 0)),
+        })
+    por_nivel = sorted(jogadores, key=lambda j: j["nivel"], reverse=True)
+    por_forca = sorted(jogadores, key=lambda j: j["forca"], reverse=True)
+    return render_template("ranking.html",
+                           por_nivel=por_nivel, por_forca=por_forca)
+
+
 # Sair da conta: esvazia a sessão e volta para o login.
 # A ficha continua guardada no banco, esperando o próximo
 # login do jogador.
