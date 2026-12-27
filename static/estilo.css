@@ -223,3 +223,14 @@ input {
 #tela-reboot .cartao {
     text-align: center;
 }
+
+/* Campinho da meta dentro do card da loja. */
+.loja input {
+    width: 3.5em;
+    background: #0b0f14;
+    color: #e6f2ee;
+    border: 1px solid #2b4a44;
+    border-radius: 6px;
+    padding: 0.15em 0.3em;
+    text-align: center;
+}

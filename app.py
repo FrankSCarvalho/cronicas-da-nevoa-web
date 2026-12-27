@@ -23,7 +23,8 @@ class Personagem:
                  monstro=0, compras_ataque=0, compras_defesa=0,
                  compras_vida_maxima=0, pontos_reboot=0,
                  bonus_ataque=0, bonus_defesa=0, bonus_vida=0,
-                 bonus_moedas=0):
+                 bonus_moedas=0, meta_ataque=0, meta_defesa=0,
+                 meta_vida=0):
         # Atributo é uma característica guardada no objeto.
         # O self quer dizer "este personagem aqui": é ele que
         # separa a ficha de um jogador da ficha do outro.
@@ -50,6 +51,11 @@ class Personagem:
         self.bonus_defesa = bonus_defesa
         self.bonus_vida = bonus_vida
         self.bonus_moedas = bonus_moedas
+        # Metas de compra automática da jornada. Zero é
+        # desligado; zeram no reboot com o progresso.
+        self.meta_ataque = meta_ataque
+        self.meta_defesa = meta_defesa
+        self.meta_vida = meta_vida
 
     # Totais: atributo comprado + bônus permanente do
     # reboot. A soma mora num lugar só; se entrar uma fonte
@@ -103,6 +109,9 @@ class Personagem:
             "bonus_defesa": self.bonus_defesa,
             "bonus_vida": self.bonus_vida,
             "bonus_moedas": self.bonus_moedas,
+            "meta_ataque": self.meta_ataque,
+            "meta_defesa": self.meta_defesa,
+            "meta_vida": self.meta_vida,
         }
 
     # Caminho inverso: recebe o dicionário que saiu da mochila
@@ -392,6 +401,22 @@ def comprar(atributo):
         # valer na hora, no meio da luta.
         personagem.vida_maxima += 10
         personagem.vida += 10
+    session["personagem"] = personagem.para_dicionario()
+    return jsonify({"personagem": personagem.para_dicionario()})
+
+
+# Meta de compra automática por atributo. O número vem
+# dentro do pedido, em JSON, e mora na ficha: quem compra
+# é o servidor, a cada turno.
+@app.route("/meta/<atributo>", methods=["POST"])
+def meta(atributo):
+    dados = session.get("personagem")
+    if not dados or atributo not in ("ataque", "defesa", "vida"):
+        return jsonify({"erro": "meta inválida"}), 400
+    personagem = Personagem.do_dicionario(dados)
+    valor = request.get_json().get("meta", 0)
+    campo = "meta_" + atributo
+    setattr(personagem, campo, max(0, int(valor)))
     session["personagem"] = personagem.para_dicionario()
     return jsonify({"personagem": personagem.para_dicionario()})
 
