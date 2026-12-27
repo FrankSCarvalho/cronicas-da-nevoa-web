@@ -47,9 +47,9 @@
     {# Loja de atributos: o botão só pede a compra; quem
        confere as moedas e cobra é a rota no servidor. #}
     <p class="loja">
-        <button id="botao-ataque" onclick="comprar('ataque')"><span>+1 Ataque</span><span><span id="preco-ataque">20</span> moedas</span><span>comprado: <span id="compras-ataque">{{ personagem.compras_ataque }}</span>x</span><span>meta: <input type="number" min="0" value="{{ personagem.meta_ataque }}" onclick="event.stopPropagation()" onchange="definirMeta('ataque', this.value)"></span></button>
-        <button id="botao-defesa" onclick="comprar('defesa')"><span>+1 Defesa</span><span><span id="preco-defesa">20</span> moedas</span><span>comprado: <span id="compras-defesa">{{ personagem.compras_defesa }}</span>x</span><span>meta: <input type="number" min="0" value="{{ personagem.meta_defesa }}" onclick="event.stopPropagation()" onchange="definirMeta('defesa', this.value)"></span></button>
-        <button id="botao-vida" onclick="comprar('vida_maxima')"><span>+10 Vida</span><span><span id="preco-vida">20</span> moedas</span><span>comprado: <span id="compras-vida">{{ personagem.compras_vida_maxima }}</span>x</span><span>meta: <input type="number" min="0" value="{{ personagem.meta_vida }}" onclick="event.stopPropagation()" onchange="definirMeta('vida', this.value)"></span></button>
+        <button id="botao-ataque" onclick="comprar('ataque')"><span>+1 Ataque</span><span><span id="preco-ataque">20</span> moedas</span><span>comprado: <span id="compras-ataque">{{ personagem.compras_ataque }}</span>x</span><span>meta: <input type="number" min="0" value="{{ personagem.meta_ataque }}" onclick="event.stopPropagation()" oninput="definirMeta('ataque', this.value)"></span></button>
+        <button id="botao-defesa" onclick="comprar('defesa')"><span>+1 Defesa</span><span><span id="preco-defesa">20</span> moedas</span><span>comprado: <span id="compras-defesa">{{ personagem.compras_defesa }}</span>x</span><span>meta: <input type="number" min="0" value="{{ personagem.meta_defesa }}" onclick="event.stopPropagation()" oninput="definirMeta('defesa', this.value)"></span></button>
+        <button id="botao-vida" onclick="comprar('vida_maxima')"><span>+10 Vida</span><span><span id="preco-vida">20</span> moedas</span><span>comprado: <span id="compras-vida">{{ personagem.compras_vida_maxima }}</span>x</span><span>meta: <input type="number" min="0" value="{{ personagem.meta_vida }}" onclick="event.stopPropagation()" oninput="definirMeta('vida', this.value)"></span></button>
     </p>
     {# Reboot: reinicia do zero em troca de pontos
        permanentes. O botão mostra quanto rende agora. #}
@@ -227,7 +227,8 @@
         relogio = setInterval(turno, 1000);
     }
     // Manda a meta de compra automática para o servidor,
-    // em JSON, quando o jogador sai do campo.
+    // em JSON, a cada tecla digitada: meta digitada é
+    // meta valendo, sem depender de clicar fora.
     async function definirMeta(atributo, valor) {
         await fetch("/meta/" + atributo, {
             method: "POST",
