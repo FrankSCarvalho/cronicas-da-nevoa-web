@@ -567,10 +567,12 @@ def ranking():
             "nome": linha["nome"],
             "nivel": ficha.get("nivel", 0) + 1,
             "recorde": ficha.get("recorde_nivel", 1),
+            # Média dos quatro bônus: número menor na
+            # vitrine, mesma ordem no ranking.
             "forca": (ficha.get("bonus_ataque", 0)
                       + ficha.get("bonus_defesa", 0)
                       + ficha.get("bonus_vida", 0)
-                      + ficha.get("bonus_moedas", 0)),
+                      + ficha.get("bonus_moedas", 0)) // 4,
         })
     por_nivel = sorted(jogadores, key=lambda j: j["nivel"], reverse=True)
     por_forca = sorted(jogadores, key=lambda j: j["forca"], reverse=True)
