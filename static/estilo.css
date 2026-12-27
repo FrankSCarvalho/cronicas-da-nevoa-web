@@ -250,7 +250,9 @@ input {
     font-weight: bold;
     font-size: 1.5rem;
     text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
-    animation: subir 0.9s ease-out forwards;
+    /* 2 segundos: é uma frase com a conta para ler,
+       não um número só como o dano. */
+    animation: subir 2s ease-out forwards;
     pointer-events: none;
     z-index: 5;
 }
